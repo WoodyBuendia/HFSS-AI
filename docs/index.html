@@ -1,422 +1,896 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HFSS-AI · An AI design console for ANSYS HFSS</title>
-<meta name="description" content="HFSS-AI is an AI design console for ANSYS HFSS. In development — join the waiting list.">
+<title>HFSS-AI · AI-Driven Antenna Design Platform for ANSYS HFSS</title>
+<meta name="description" content="HFSS-AI is an AI-driven antenna design and optimization platform for ANSYS HFSS: complex 3D parametric modeling, offline geometry checks, multi-hour autonomous optimization, and live Web 3D review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --ink:#23221f; --muted:#7a756b; --faint:#a59f94;
-    --rule:#ded8cc; --accent:#b0502c; --sage:#5d7268;
-    --serif:"Noto Serif SC",Georgia,"Songti SC",serif;
-    --sans:"Noto Sans SC",-apple-system,"Segoe UI",sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:#fff;color:var(--ink);font-family:var(--sans);
-       font-weight:300;line-height:1.75;font-size:16px;}
-  .zh{display:inline}
-  body[data-lang="en"] .zh{display:none !important}
-  body[data-lang="zh"] .en{display:none !important}
-  a{color:var(--ink)}
-  img{max-width:100%;height:auto;display:block}
-
-  .wrap{max-width:1080px;margin:0 auto;padding:0 40px}
-  @media(max-width:720px){.wrap{padding:0 22px}}
-
-  header{border-bottom:1px solid var(--rule)}
-  header .wrap{display:flex;align-items:center;gap:24px;height:64px}
-  .brand{font-family:var(--serif);font-size:17px;letter-spacing:.04em;margin-right:auto}
-  nav{display:flex;gap:22px;font-size:13px;color:var(--muted)}
-  nav a{color:inherit;text-decoration:none}
-  nav a:hover{color:var(--accent)}
-  .lang{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
-  .lang button{border:0;background:#fff;font:inherit;font-size:12px;color:var(--muted);
-                padding:5px 10px;cursor:pointer}
-  .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
-  .topblog{font-size:12px;text-decoration:none;color:var(--muted);white-space:nowrap;
-           padding:5px 11px;border:1px solid var(--rule);border-radius:2px;transition:.15s}
-  .topblog:hover{border-color:var(--accent);color:var(--accent);background:#fdf6f2}
-  @media(max-width:820px){nav{display:none}}
-  @media(max-width:520px){header .wrap{gap:12px}.topblog{font-size:11.5px;padding:4px 8px}}
-
-  .hero{padding:84px 0 20px}
-  @media(max-width:720px){.hero{padding-left:22px;padding-right:22px}}
-  .pill{display:inline-block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;
-        color:var(--accent);border:1px solid #e8d7cf;background:#fdf6f2;padding:5px 12px;border-radius:2px}
-  h1{font-family:var(--serif);font-weight:400;font-size:64px;line-height:1.12;
-     letter-spacing:.01em;margin:26px 0 18px}
-  @media(max-width:720px){h1{font-size:40px}}
-  .lede{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 30px}
-  .pos{font-size:12.5px;letter-spacing:.02em;color:var(--faint);margin:0 0 26px}
-  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
-  .btn{display:inline-block;text-decoration:none;font-size:14px;padding:11px 20px;border-radius:2px;
-       border:1px solid var(--ink);color:var(--ink);transition:.15s}
-  .btn:hover{background:var(--ink);color:#fff}
-  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .btn.primary:hover{background:#93401f;border-color:#93401f}
-  .hero-img{margin:56px 0 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
-            padding:12px 0}
-  .note{font-size:12.5px;color:var(--faint);margin-top:12px}
-
-  section{padding:76px 0;border-bottom:1px solid var(--rule)}
-  .kicker{font-size:11px;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin:0 0 14px}
-  h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.3;margin:0 0 18px}
-  .sub{color:var(--muted);font-size:17px;max-width:720px;margin:0 0 42px}
-
-  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
-  @media(max-width:820px){.grid3{grid-template-columns:1fr;gap:26px}}
-  .card{border-top:1px solid var(--rule);padding-top:16px}
-  .card h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:0 0 8px}
-  .card p{margin:0;color:var(--muted);font-size:15px}
-
-  blockquote{margin:0;padding:0;font-family:var(--serif);font-size:30px;line-height:1.62;
-             color:var(--sage);max-width:860px}
-  @media(max-width:720px){blockquote{font-size:23px}}
-
-  .figure{margin:0 0 14px;border:1px solid var(--rule);padding:10px;background:#fff}
-  figcaption{font-size:12.5px;color:var(--muted);margin-top:10px}
-
-  .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;
-         grid-template-columns:repeat(2,1fr);gap:26px 40px}
-  @media(max-width:720px){.steps{grid-template-columns:1fr}}
-  .steps li{border-top:1px solid var(--rule);padding-top:14px}
-  .steps-1{grid-template-columns:1fr}
-  .steps li::before{counter-increment:s;content:"0" counter(s);display:block;font-size:11px;
-                    letter-spacing:.16em;color:var(--accent);margin-bottom:6px}
-  .steps strong{font-family:var(--serif);font-weight:400;font-size:19px;display:block;margin-bottom:4px}
-  .steps span{color:var(--muted);font-size:15px}
-
-  .two{display:grid;grid-template-columns:1fr 1fr;gap:56px}
-  @media(max-width:820px){.two{grid-template-columns:1fr;gap:34px}}
-  .two h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin:0 0 12px;
-          padding-bottom:10px;border-bottom:1px solid var(--rule)}
-  .two h3.up{color:var(--accent)} .two h3.down{color:var(--sage)}
-  .two dl{margin:0}
-  .two dt{font-size:15px;margin:16px 0 2px}
-  .two dd{margin:0;color:var(--muted);font-size:14px}
-
-  .proof{display:grid;grid-template-columns:1fr 1fr;gap:48px}
-  @media(max-width:820px){.proof{grid-template-columns:1fr;gap:40px}}
-  .big{font-family:var(--serif);font-size:40px;color:var(--accent);line-height:1}
-  .big small{font-family:var(--sans);font-size:13px;color:var(--muted);letter-spacing:.04em}
-  .proof p{color:var(--muted);font-size:14.5px;margin:10px 0 0}
-
-  .status{display:grid;grid-template-columns:repeat(3,1fr);gap:34px}
-  @media(max-width:820px){.status{grid-template-columns:1fr}}
-  .status h3{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 8px}
-  .status ul{margin:0;padding-left:1.05em;color:var(--muted);font-size:14.5px}
-  .status li{margin:6px 0}
-
-  .join{text-align:left}
-  .join .mail{font-family:var(--serif);font-size:26px;color:var(--ink);text-decoration:none;
-              border-bottom:1px solid var(--accent);padding-bottom:2px}
-  .join p{color:var(--muted);max-width:640px}
-
-  footer{padding:44px 0 60px;color:var(--faint);font-size:12.5px;display:flex;
-         justify-content:space-between;gap:20px;flex-wrap:wrap}
-  footer .credit{letter-spacing:.06em}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body data-lang="en">
 
-<header>
-  <div class="wrap">
-    <div class="brand">HFSS-AI</div>
-    <nav>
-      <a href="#what"><span class="en">What it is</span><span class="zh">这是什么</span></a>
-      <a href="#inside"><span class="en">Inside</span><span class="zh">界面</span></a>
-      <a href="#proof"><span class="en">Evidence</span><span class="zh">结果</span></a>
-      <a href="#status"><span class="en">Status</span><span class="zh">进度</span></a>
-    </nav>
-    <a class="topblog" href="https://git.woodybuendia.site/">
-      <span class="en">Old blog →</span><span class="zh">旧博客 →</span>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+          <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>
+        </svg>
+      </span>
+      <span>HFSS-AI</span>
+      <span class="brand-tag en">ANSYS HFSS</span>
+      <span class="brand-tag zh">电磁设计平台</span>
     </a>
-    <div class="lang">
-      <button id="en" aria-pressed="true">EN</button>
-      <button id="zh" aria-pressed="false">中文</button>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="index.html" class="active"><span class="en">Overview</span><span class="zh">首页</span></a>
+      <a href="guide.html"><span class="en">Guide</span><span class="zh">平台手册</span></a>
+      <a href="#cases"><span class="en">Case Studies</span><span class="zh">仿真案例</span></a>
+      <a href="#console"><span class="en">Console</span><span class="zh">网页端</span></a>
+      <a href="#compare"><span class="en">Compare</span><span class="zh">方案对比</span></a>
+      <a href="#trial"><span class="en">Trial</span><span class="zh">试用申请</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener">
+        <span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span>
+      </a>
+      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en" type="button" aria-pressed="true">EN</button>
+        <button id="lang-zh" type="button" aria-pressed="false">中文</button>
+      </div>
+
+      <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
     </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+    <a href="guide.html"><span class="en">Platform Guide (9 Chapters)</span><span class="zh">平台手册（9 章）</span></a>
+    <a href="#cases"><span class="en">Case Studies</span><span class="zh">仿真案例</span></a>
+    <a href="#console"><span class="en">Web Console</span><span class="zh">网页控制台</span></a>
+    <a href="#compare"><span class="en">Compare</span><span class="zh">方案对比</span></a>
+    <a href="#trial"><span class="en">Request a Trial</span><span class="zh">试用申请</span></a>
+    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
+    <a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <span class="pill en">In development · Not released</span>
-    <span class="pill zh">开发中 · 尚未公布</span>
-    <h1>
-      <span class="en">Let AI drive HFSS</span>
-      <span class="zh">让 AI 驱动 HFSS</span>
-    </h1>
-    <p class="lede">
-      <span class="en">An AI design console for ANSYS HFSS. You write one sentence — it builds the model, runs the design, and keeps the record.</span>
-      <span class="zh">一个面向 ANSYS HFSS 的 AI 设计台。你写一句话，它建模、迭代、交付，并把过程留在原地。</span>
-    </p>
-    <p class="pos">
-      <span class="en">Beyond MCP and skills · understands the task, understands the model · designs and optimizes on its own · never loses the thread</span>
-      <span class="zh">超越 MCP 和 Skill · 理解任务、理解模型 · 自主设计、自主优化 · 告别遗忘和迷失</span>
-    </p>
-    <div class="cta">
-      <a class="btn primary" href="mailto:woodybuendia@gmail.com?subject=HFSS-AI%20waiting%20list">
-        <span class="en">Join the waiting list</span><span class="zh">申请体验</span>
-      </a>
-      <a class="btn" href="deck/HFSS-AI-Intro.pdf">
-        <span class="en">Intro deck (PDF)</span><span class="zh">介绍 PPT（PDF）</span>
-      </a>
-    </div>
-    <p class="note">
-      <span class="en">woodybuendia@gmail.com · UI shown in Chinese.</span>
-      <span class="zh">woodybuendia@gmail.com · 界面语言为中文。</span>
-    </p>
-    <div class="hero-img"><img src="img/hero.png" alt="HFSS model: coaxial-to-waveguide transition"></div>
-  </div>
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <!-- Subtle Polar Radiation Pattern SVG Backdrop -->
+    <svg class="hero-polar-bg" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <g stroke="var(--polar-stroke)" stroke-width="1.2">
+        <circle cx="300" cy="300" r="80"/>
+        <circle cx="300" cy="300" r="150"/>
+        <circle cx="300" cy="300" r="220"/>
+        <circle cx="300" cy="300" r="290"/>
+        <line x1="300" y1="10" x2="300" y2="590"/>
+        <line x1="10" y1="300" x2="590" y2="300"/>
+        <line x1="95" y1="95" x2="505" y2="505"/>
+        <line x1="505" y1="95" x2="95" y2="505"/>
+      </g>
+    </svg>
 
-  <section id="what">
-    <div class="wrap">
-      <p class="kicker">01 — What it is</p>
-      <h2><span class="en">Built around the task</span><span class="zh">以任务为中心</span></h2>
-      <p class="sub">
-        <span class="en">HFSS-AI treats a design task as the smallest unit of work. Describe the device, the band, the targets and the constraints — then hand it over.</span>
-        <span class="zh">HFSS-AI 把「设计任务」当作最小单位。把器件、频段、指标、约束说清楚，然后交出去。</span>
-      </p>
-      <div class="grid3">
-        <div class="card">
-          <h3><span class="en">It drives the tool</span><span class="zh">它会用工具</span></h3>
-          <p><span class="en">Geometry, ports, meshes, sweeps, extraction — written and debugged by the agent, not clicked by you.</span>
-          <span class="zh">几何、端口、网格、扫参、取数，都由它自己写、自己调通，而不是你去点。</span></p>
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span class="en">ANSYS HFSS · PyAEDT 1.6 · Open for Email Trial</span>
+            <span class="zh">ANSYS HFSS · 全波仿真驱动 · 开放邮件试用</span>
+          </div>
+          <h1>
+            <span class="en">AI-Driven Antenna Design<br><span class="accent">for ANSYS HFSS</span></span>
+            <span class="zh">AI 驱动的 HFSS<br><span class="accent">天线设计与优化平台</span></span>
+          </h1>
+          <p class="hero-desc">
+            <span class="en">Built for challenging antenna engineering: complex 3D parametric modeling, offline geometry checks before solving, hours-long autonomous optimization across multiple topologies, and live 3D &amp; curve inspection in the browser.</span>
+            <span class="zh">面向高难度天线与微波器件研发：支持复杂三维参数化建模、求解前离线几何核验、跨多轮拓扑的长程自主优化，以及浏览器端实时 3D 模型与曲线监看。</span>
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="#trial">
+              <span class="en">Request a Free Trial</span>
+              <span class="zh">申请免费试用</span>
+            </a>
+            <a class="btn btn-secondary" href="guide.html">
+              <span class="en">Platform Guide (9 Chapters)</span>
+              <span class="zh">阅读平台手册</span>
+            </a>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <div class="hm-val">13+ h</div>
+              <div class="hm-lbl"><span class="en">Continuous verified runs</span><span class="zh">连续长程优化实证</span></div>
+            </div>
+            <div>
+              <div class="hm-val">24</div>
+              <div class="hm-lbl"><span class="en">Isolated HFSS Designs</span><span class="zh">独立留存参数化模型</span></div>
+            </div>
+            <div>
+              <div class="hm-val">100%</div>
+              <div class="hm-lbl"><span class="en">Native full-wave FEM</span><span class="zh">真实全波有限元求解</span></div>
+            </div>
+          </div>
         </div>
-        <div class="card">
-          <h3><span class="en">It decides</span><span class="zh">它会判断</span></h3>
-          <p><span class="en">It compares every run against one fixed metric definition, and changes route when a line of attack stalls.</span>
-          <span class="zh">每一次求解都按同一套口径判定；一条路走不通，它会换一条。</span></p>
-        </div>
-        <div class="card">
-          <h3><span class="en">It leaves a record</span><span class="zh">它留下记录</span></h3>
-          <p><span class="en">Parameters, curves, decisions and notes stay in the task folder — readable by the next person, and by the next run.</span>
-          <span class="zh">参数、曲线、判断、笔记都留在任务文件夹里，下一个人能读，下一次运行也能读。</span></p>
+
+        <!-- Original RF Design & Telemetry Viewport Card -->
+        <div class="rf-viewport">
+          <div class="vp-head">
+            <span class="vp-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              <span class="en">HFSS Full-Wave Models</span>
+              <span class="zh">HFSS 全波模型实景</span>
+            </span>
+            <div class="vp-tabs" role="tablist">
+              <button class="vp-tab active" type="button" data-pane="vp-array"><span class="en">8×8 Array</span><span class="zh">8×8 阵列</span></button>
+              <button class="vp-tab" type="button" data-pane="vp-lpda">1–4 GHz LPDA</button>
+              <button class="vp-tab" type="button" data-pane="vp-ku"><span class="en">Ku Transition</span><span class="zh">Ku 转换</span></button>
+            </div>
+          </div>
+
+          <!-- Pane 1: 8x8 Array -->
+          <div id="vp-array" class="vp-pane active">
+            <div class="vp-canvas" title="Click to inspect full resolution">
+              <span class="vp-corner-badge">L-Band · 1.525–1.6605 GHz</span>
+              <img src="img/hero-array8x8.png" alt="L-band 8x8 stamped-aluminum circularly polarized array in HFSS">
+            </div>
+            <div class="vp-telemetry">
+              <div class="vp-readouts">
+                <div class="vp-cell">
+                  <div class="vp-cell-k">VSWR (50 Ω)</div>
+                  <div class="vp-cell-v pass">1.18–1.31</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">LHCP Gain</div>
+                  <div class="vp-cell-v accent">23.72 dBic</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Axial Ratio</div>
+                  <div class="vp-cell-v pass">0.20 dB</div>
+                </div>
+              </div>
+              <div class="vp-meta-row">
+                <span><span class="en">64 stamped Al patches · 885×885 mm · Type-N coax</span><span class="zh">64 单元冲压铝片 + 双级顺序旋转馈网 · 885×885 mm</span></span>
+                <svg class="vp-spark" viewBox="0 0 96 24" fill="none" aria-hidden="true">
+                  <line x1="0" y1="6" x2="96" y2="6" stroke="#0f766e" stroke-dasharray="3 2" stroke-width="1" opacity="0.5"/>
+                  <polyline points="2,14 14,19 26,18 38,13 50,11 62,11 74,14 86,12 94,10" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 2: 1-4 GHz LPDA -->
+          <div id="vp-lpda" class="vp-pane">
+            <div class="vp-canvas" title="Click to inspect full resolution">
+              <span class="vp-corner-badge">UWB · 1.0–4.2 GHz</span>
+              <img src="img/lpda-f14-iso.png" alt="1-4 GHz forward-swept V PCB log-periodic dipole array in HFSS">
+            </div>
+            <div class="vp-telemetry">
+              <div class="vp-readouts">
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Worst S11</div>
+                  <div class="vp-cell-v pass">−10.01 dB</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Pass Points</div>
+                  <div class="vp-cell-v accent">61 / 61</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Topologies</div>
+                  <div class="vp-cell-v">F1 – F14</div>
+                </div>
+              </div>
+              <div class="vp-meta-row">
+                <span><span class="en">43.8° forward-swept V · 89.5×104.5 mm FR4 · 6.04 h run</span><span class="zh">43.8° 前掠 V 形自相似结构 · 89.5×104.5 mm FR4</span></span>
+                <svg class="vp-spark" viewBox="0 0 96 24" fill="none" aria-hidden="true">
+                  <line x1="0" y1="8" x2="96" y2="8" stroke="#0f766e" stroke-dasharray="3 2" stroke-width="1" opacity="0.5"/>
+                  <polyline points="2,12 12,10 22,16 32,20 44,12 56,15 68,18 82,11 94,13" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pane 3: Ku Transition -->
+          <div id="vp-ku" class="vp-pane">
+            <div class="vp-canvas" title="Click to inspect full resolution">
+              <span class="vp-corner-badge">Ku-Band · 15–17 GHz</span>
+              <img src="img/ku-model.png" alt="Ku-band coaxial to WR-62 rectangular waveguide stepped-ridge transition">
+            </div>
+            <div class="vp-telemetry">
+              <div class="vp-readouts">
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Worst S11</div>
+                  <div class="vp-cell-v pass">−16.77 dB</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Insertion S21</div>
+                  <div class="vp-cell-v accent">≥ −0.09 dB</div>
+                </div>
+                <div class="vp-cell">
+                  <div class="vp-cell-k">Tolerance</div>
+                  <div class="vp-cell-v pass">±0.05 mm ✓</div>
+                </div>
+              </div>
+              <div class="vp-meta-row">
+                <span><span class="en">Machinable 8-step ridge · WR-62 narrow-wall coax feed</span><span class="zh">可整体加工 8 级阶梯脊 · WR-62 窄边同轴馈电</span></span>
+                <svg class="vp-spark" viewBox="0 0 96 24" fill="none" aria-hidden="true">
+                  <line x1="0" y1="7" x2="96" y2="7" stroke="#0f766e" stroke-dasharray="3 2" stroke-width="1" opacity="0.5"/>
+                  <polyline points="2,9 18,14 36,21 52,19 72,13 94,10" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <p class="kicker">02 — Position</p>
-      <blockquote>
-        <span class="en">“Anything the interface can do, it can do. Anything the interface cannot do, it writes.”</span>
-        <span class="zh">“界面上有的，它都能做；界面上没有的，它写一个就有了。”</span>
-      </blockquote>
-      <p class="sub" style="margin-top:34px;margin-bottom:0">
-        <span class="en">We did not wrap HFSS into a fixed set of buttons. That is the difference between automating a workflow and letting a designer work.</span>
-        <span class="zh">我们没有把 HFSS 封成几个固定按钮。这是「把流程自动化」和「让设计师真的干活」之间的区别。</span>
-      </p>
+  <!-- ==================== 01 PLATFORM OVERVIEW ==================== -->
+  <section class="band" id="overview">
+    <div class="container">
+      <div class="split-2">
+        <div>
+          <p class="sec-kicker"><span class="bar"></span><span class="en">01 · Platform Overview</span><span class="zh">01 · 平台介绍</span></p>
+          <h2 class="section-title">
+            <span class="en">An AI-driven HFSS simulation &amp; design platform</span>
+            <span class="zh">AI 驱动的 HFSS 仿真设计平台</span>
+          </h2>
+          <p>
+            <span class="en">HFSS-AI drives ANSYS HFSS underneath via official PyAEDT while adding the engineering scaffolding required for real antenna R&amp;D: symbolic parametric design scripts, offline geometry inspection before launching the solver, non-destructive Design versioning per topology, and persistent task memory that survives hours of iteration.</span>
+            <span class="zh">HFSS-AI 底层通过官方 PyAEDT 驱动 ANSYS HFSS，在上层补齐了真实天线研发最需要的工程机制：符号化参数建模、求解前离线审图、按拓扑独立留存 Design，以及能支撑数小时连续优化的持久化任务记忆。</span>
+          </p>
+          <p>
+            <span class="en">Engineers describe targets, physical boundaries, and reference papers in a task. The AI plans topologies, writes parametric geometry, runs full-wave solves, analyzes S-parameters, input impedance, and far-field patterns, and pivots structure when a route hits a physical ceiling — while the Web Console keeps 3D models and curves live for human review at any moment.</span>
+            <span class="zh">工程师在任务里明确频段、指标、尺寸与工艺约束（也可附上参考论文），AI 负责拆解方案、编写参数化三维模型、执行全波仿真、结合 S 参数、输入阻抗与方向图做物理判断并在遇到瓶颈时切换拓扑；整个过程在网页端实时可见，人可以随时介入或手动试算。</span>
+          </p>
+          <div style="margin-top:20px">
+            <a class="btn btn-secondary" href="guide.html">
+              <span class="en">Read Detailed 9-Chapter Guide →</span>
+              <span class="zh">查看 9 章详细技术手册 →</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin:0 0 14px;font-size:16px;font-weight:700">
+            <span class="en">Four-Layer Decoupled Architecture</span>
+            <span class="zh">四层解耦系统架构</span>
+          </h3>
+          <div class="layer-list">
+            <div class="layer-row">
+              <span class="layer-idx">L1</span>
+              <div>
+                <strong><span class="en">Interfaces · Web Console &amp; CLI</span><span class="zh">人机入口层 · Web 控制台与 hfss.py</span></strong>
+                <span><span class="en">Live 3D preview, curve overlays, per-topology cards, and a unified CLI for Antigravity, Claude Code, Codex, or DeepSeek Harness.</span><span class="zh">浏览器实时看 3D 与曲线对比；外部 Agent（Antigravity、Claude Code、DeepSeek Harness 等）通过统一命令行接入。</span></span>
+              </div>
+            </div>
+            <div class="layer-row">
+              <span class="layer-idx">L2</span>
+              <div>
+                <strong><span class="en">Task &amp; Memory Plane · server.py + agent/</span><span class="zh">本地任务与记忆层 · server.py + agent/</span></strong>
+                <span><span class="en">Disk-backed task state (<code>form</code>, <code>exp</code>, <code>notes</code>, <code>selfcheck</code>), hard constraints, feasibility ranking, and one-command <code>brief</code> context recovery.</span><span class="zh">结构形式、实验假设、自检记录与笔记全部落盘，对话压缩后一条 <code>brief</code> 即可恢复完整现场。</span></span>
+              </div>
+            </div>
+            <div class="layer-row">
+              <span class="layer-idx">L3</span>
+              <div>
+                <strong><span class="en">Resident Solver Worker · worker.py</span><span class="zh">远端常驻执行层 · worker.py</span></strong>
+                <span><span class="en">Runs on the AEDT workstation over SSH tunnel or locally on an isolated port &amp; working <code>.aedt</code>, supporting async jobs, resumable studies, and hot reload.</span><span class="zh">通过 SSH 隧道或本机直连驱动独立端口和专用工作 <code>.aedt</code>，不碰个人工程，支持异步排队、断点续跑和增量热重载。</span></span>
+              </div>
+            </div>
+            <div class="layer-row">
+              <span class="layer-idx">L4</span>
+              <div>
+                <strong><span class="en">Device Packs · remote/projects/&lt;device&gt;/</span><span class="zh">器件工程数据包 · remote/projects/</span></strong>
+                <span><span class="en">Adding a new antenna or waveguide only requires adding a folder (<code>project.json</code> + parametric <code>designs/*.py</code>), without changing the worker or UI.</span><span class="zh">换新器件只需新增一个工程目录（声明频段、指标口径、约束与建模脚本），无需改写 Worker 或网页。</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <p class="kicker">03 — From one sentence</p>
-      <h2><span class="en">One sentence in, a delivered project out</span><span class="zh">一句话，交一个工程</span></h2>
-      <div class="two" style="align-items:start">
-        <figure class="figure" style="margin:0">
-          <img src="img/newtask.png" alt="New task dialog">
-          <figcaption>
-            <span class="en">New task: write one sentence, pick the metrics, hand it over.</span>
-            <span class="zh">新建任务：写一句话，选指标，交给 AI。</span>
+  <!-- ==================== 02 CORE SAFEGUARDS ==================== -->
+  <section class="band alt" id="mechanisms">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">02 · Core Mechanisms</span><span class="zh">02 · 核心工程机制</span></p>
+      <h2 class="section-title">
+        <span class="en">Six safeguards for reliable long-horizon HFSS design</span>
+        <span class="zh">支撑复杂建模与长程优化的六项机制</span>
+      </h2>
+      <p class="section-lead">
+        <span class="en">Every safeguard below addresses a concrete failure mode encountered in full-wave array, waveguide, and wideband PCB projects.</span>
+        <span class="zh">以下机制均在真实阵列、波导与宽带 PCB 天线仿真中沉淀而成，直接用代码硬约束，而不只靠口头提示词。</span>
+      </p>
+
+      <div class="grid-3">
+        <div class="mech-card">
+          <span class="mech-tag">01 · LOOK &amp; SELFCHECK</span>
+          <h3><span class="en">Offline pre-solve geometry gate</span><span class="zh">求解前离线审图门禁</span></h3>
+          <p><span class="en"><code>look</code> evaluates symbolic geometry without starting AEDT — printing coordinates, part contacts, probe DC paths, and <code>_look.png</code>. New structures are blocked until <code>selfcheck</code> is recorded.</span><span class="zh">不启 AEDT 即可毫秒级跑出零件坐标、接触关系、探针直流通路和 <code>_look.png</code> 三视图；新结构未写 <code>selfcheck</code> 禁止求解。</span></p>
+        </div>
+        <div class="mech-card">
+          <span class="mech-tag">02 · PARAMETRIC</span>
+          <h3><span class="en">Single-source symbolic CAD</span><span class="zh">单文件参数化建模</span></h3>
+          <p><span class="en">Each topology is a standalone <code>designs/&lt;Name&gt;.py</code> using symbolic expressions. The same file drives dry-run previews, Web 3D primitives, and native HFSS design variables.</span><span class="zh">每个拓扑对应独立 <code>designs/&lt;Name&gt;.py</code>，尺寸全部写作符号表达式，同一份代码驱动离线预览、网页 3D 与 HFSS 原生变量。</span></p>
+        </div>
+        <div class="mech-card">
+          <span class="mech-tag">03 · ISOLATION</span>
+          <h3><span class="en">Structural hashing &amp; caching</span><span class="zh">结构指纹与版本隔离</span></h3>
+          <p><span class="en">Dimension edits update variables in place and reuse cached variations. Topology edits bump <code>&lt;rev&gt;</code> and fork a new HFSS Design so prior models and curves are never overwritten.</span><span class="zh">调尺寸只改变量并自动复用已算缓存；改拓扑自动递增指纹 <code>&lt;rev&gt;</code> 派生新 Design，历史模型与曲线原样保留。</span></p>
+        </div>
+        <div class="mech-card">
+          <span class="mech-tag">04 · MEMORY</span>
+          <h3><span class="en">Disk-backed multi-hour memory</span><span class="zh">长程外存记忆体系</span></h3>
+          <p><span class="en">Topology forms (<code>form</code>), hypotheses &amp; conclusions (<code>exp</code>), ruled-out zones, and sensitivity trends live in files and reload cleanly via <code>brief</code> across 6+ hour runs.</span><span class="zh">结构形式、实验假设与结论、已否决禁区和单变量趋势表全部落盘，支持 6 小时以上连续探索不丢上下文。</span></p>
+        </div>
+        <div class="mech-card">
+          <span class="mech-tag">05 · CONTRACTS</span>
+          <h3><span class="en">Explicit metrics &amp; feasibility</span><span class="zh">显式口径与可行解约束</span></h3>
+          <p><span class="en">Unrenormalized ports (<code>renormalize=False</code>), explicit far-field cut rules, sourced hard constraints, and strict separation of feasible vs. out-of-bounds optima with SHA-256 artifacts.</span><span class="zh">默认端口不归一化，显式声明切面与副瓣口径；排行榜严格区分约束内最佳与理论最佳，原始曲线带 SHA-256 归档。</span></p>
+        </div>
+        <div class="mech-card">
+          <span class="mech-tag">06 · COLLABORATION</span>
+          <h3><span class="en">Live human-in-the-loop review</span><span class="zh">双向人机实时协同</span></h3>
+          <p><span class="en">Watch live 3D geometry and overlaid S-parameters in the browser while the AI optimizes, or trigger manual parameter runs that feed straight back into the AI's next turn.</span><span class="zh">优化全程可在浏览器查看 3D 模型、设计对象与曲线叠加；工程师手动点按钮试算的结果也会同步写进 AI 上下文。</span></p>
+        </div>
+      </div>
+
+      <figure class="fig-card" style="margin-top:28px">
+        <div class="fig-stage">
+          <img src="img/arch-workflow-en.png" data-src-en="img/arch-workflow-en.png" data-src-zh="img/arch-workflow-zh.png" alt="Four-layer platform architecture and seven-step engineering loop">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Four-layer decoupled architecture (left) and the seven-step closed engineering loop (right).</span>
+          <span class="zh">四层解耦平台架构（左）与七步自主研发闭环（右）。</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ==================== 03 CASE STUDIES ==================== -->
+  <section class="band" id="cases">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">03 · Full-Wave Case Studies</span><span class="zh">03 · 典型项目全波仿真案例</span></p>
+      <h2 class="section-title">
+        <span class="en">Complex antenna &amp; waveguide designs solved in HFSS</span>
+        <span class="zh">典型天线与微波器件全波仿真结果</span>
+      </h2>
+      <p class="section-lead">
+        <span class="en">All curves and models below were generated inside ANSYS AEDT 2026.1 via HFSS-AI with unrenormalized ports. Click any figure to inspect full resolution.</span>
+        <span class="zh">以下模型与曲线均通过本平台在 ANSYS AEDT 2026.1 中完成全波仿真（端口不归一化）。点击任意插图可全屏放大查看细节。</span>
+      </p>
+
+      <!-- Case 1: L-band 8x8 Array -->
+      <article class="case-block">
+        <div class="case-head">
+          <div>
+            <h3><span class="en">Case 01 · L-Band 8×8 LHCP Satellite Terminal Array (1.525–1.6605 GHz)</span><span class="zh">案例一 · L 波段 8×8 左旋圆极化卫星终端阵列（1.525–1.6605 GHz）</span></h3>
+            <p class="case-sub">
+              <span class="en">Two-generation evolution (6.62 h, 91 remote HFSS jobs, 10 preserved Designs). Final Plan B combines 64 stamped 1.0 mm aluminum parasitic patches on M4 studs, a 6.5 mm air gap, a 1.0 mm domestic F4BM220 dual-level sequential-rotation proximity-coupled feed, and a rear IEC 61169-16 50 Ω Type-N air coax port.</span>
+              <span class="zh">两代方案演进（共 6.62 小时、91 次远端 HFSS 作业、保留 10 个独立参数化 Design）。终版方案 B 采用 64 块 1.0 mm 冲压铝寄生贴片（中心 M4 螺柱锁地）+ 6.5 mm 空气层 + 1.0 mm 国产 F4BM220 双级顺序旋转近场耦合馈网 + 背面标准 50 Ω N 型空气同轴接口。</span>
+            </p>
+          </div>
+          <span class="badge pass"><span class="en">ALL SPECS PASSED</span><span class="zh">全指标达标</span></span>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-val pass">1.18–1.31</div>
+            <div class="stat-lbl"><span class="en">Full-band VSWR (spec ≤ 1.50)</span><span class="zh">全带驻波比（指标 ≤ 1.50）</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val accent">23.72 dBic</div>
+            <div class="stat-lbl"><span class="en">Center LHCP Gain (spec &gt; 21)</span><span class="zh">中心圆极化增益（指标 &gt; 21）</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val pass">0.20 dB</div>
+            <div class="stat-lbl"><span class="en">Center AR (0.10–1.15, 11/11 pass)</span><span class="zh">中心轴比（全带 0.10–1.15 dB）</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">885 mm · 5.7 kg</div>
+            <div class="stat-lbl"><span class="en">Outline &amp; est. mass (spec ≤ 6.2 kg)</span><span class="zh">外廓与估算总重（≤ 6.2 kg）</span></div>
+          </div>
+        </div>
+
+        <figure class="fig-card">
+          <div class="fig-stage">
+            <img src="img/lband-evolution-en.png" data-src-en="img/lband-evolution-en.png" data-src-zh="img/lband-evolution-zh.png" alt="L-band 8x8 four-stage parametric build in HFSS">
+            <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+          </div>
+          <figcaption class="fig-cap">
+            <span class="en">Four-stage parametric scaling in HFSS (Stacked element → 2×2 sequential-rotation subarray → 4×4 module with 180° S-delay lines → 64-element array with rear Type-N coax). Every stage remains intact in the same <code>.aedt</code> project.</span>
+            <span class="zh">方案 B 四阶段逐级建模（叠层单元 → 2×2 顺序旋转子阵 → 4×4 含 180° 延时线模块 → 8×8 含背面 N 型同轴整阵）。两代共 10 个独立 Design 全部保存在同一 <code>.aedt</code> 工程中。</span>
           </figcaption>
         </figure>
-        <ol class="steps steps-1">
-          <li><strong><span class="en">You describe</span><span class="zh">你说</span></strong>
-              <span><span class="en">Device, band, specs, constraints. Four lines are enough.</span><span class="zh">器件、频段、指标、约束，四行字就够。</span></span></li>
-          <li><strong><span class="en">It models</span><span class="zh">它建模</span></strong>
-              <span><span class="en">Parametric geometry, ports, mesh — written and debugged by the agent.</span><span class="zh">参数化几何、端口、网格，自己写、自己调通。</span></span></li>
-          <li><strong><span class="en">It iterates</span><span class="zh">它迭代</span></strong>
-              <span><span class="en">Sweeps, judges, changes route; if it is stuck, it says where.</span><span class="zh">扫参、判断、换路线；卡住了就说清楚卡在哪。</span></span></li>
-          <li><strong><span class="en">It delivers</span><span class="zh">它交付</span></strong>
-              <span><span class="en">The <code>.aedt</code> project, the curves and the conclusions, filed under the task.</span><span class="zh">.aedt 工程、曲线、结论，一起归到这个任务下。</span></span></li>
-        </ol>
+
+        <figure class="fig-card">
+          <div class="fig-stage">
+            <img src="img/lband-perf-en.png" data-src-en="img/lband-perf-en.png" data-src-zh="img/lband-perf-zh.png" alt="L-band 8x8 S11, VSWR, LHCP gain, axial ratio, and Az/El patterns">
+            <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+          </div>
+          <figcaption class="fig-cap">
+            <span class="en">Full-wave simulation of the final coax-fed 8×8 array (15.4 min solve): S11 ≤ −17.53 dB (VSWR 1.18–1.31), realized LHCP gain 22.42–23.96 dBic, boresight AR ≤ 1.15 dB across 11/11 points, HPBW 10.88° × 11.04°, FBR 59.2 dB.</span>
+            <span class="zh">终版 8×8 整阵含背面 N 型同轴全波仿真结果（单次求解 15.4 分钟）：全带 S11 ≤ −17.53 dB（VSWR 1.18–1.31），实现增益 22.42–23.96 dBic，11/11 频点轴比 ≤ 1.15 dB，波束宽度 10.88° × 11.04°，前后比 59.2 dB。</span>
+          </figcaption>
+        </figure>
+      </article>
+
+      <!-- Case 2: 1-4 GHz PCB LPDA -->
+      <article class="case-block">
+        <div class="case-head">
+          <div>
+            <h3><span class="en">Case 02 · Ultra-Compact 1–4 GHz PCB Log-Periodic Antenna (≤ 90 × 105 mm)</span><span class="zh">案例二 · 1–4 GHz 极小型化 PCB 对数周期天线（≤ 90 × 105 mm）</span></h3>
+            <p class="case-sub">
+              <span class="en">4:1 bandwidth on 1.6 mm FR4 with &gt;27% width compression. Over 6.47 h (including a 6.04 h unattended continuous run), the platform systematically mapped the −8.90 dB ceiling across 13 vertical topologies (F1–F13), then achieved full-band compliance with a 43.8° forward-swept V self-similar geometry (F14).</span>
+              <span class="zh">双面 1.6 mm FR4 上实现 4:1 超宽带，90 mm 限宽将 1.0 GHz 振子压缩超过 27%。总耗时 6.47 小时（含单次 6.04 小时连续无人值守探索），依次通过 13 种传统垂直结构（F1–F13）摸清 −8.90 dB 物理极限后，采用 43.8° 全直臂前掠 V 形自相似构型（F14）实现全带达标。</span>
+            </p>
+          </div>
+          <span class="badge pass"><span class="en">61/61 POINTS PASS</span><span class="zh">61/61 频点达标</span></span>
+        </div>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-val pass">−10.01 dB</div>
+            <div class="stat-lbl"><span class="en">Worst S11 (1.00–4.20 GHz)</span><span class="zh">全带最差 S11（1.00–4.20 GHz）</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val accent">6.04 h</div>
+            <div class="stat-lbl"><span class="en">Unattended autonomous loop</span><span class="zh">单次无人值守连续探索</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">14 Designs</div>
+            <div class="stat-lbl"><span class="en">F1–F14 preserved in .aedt</span><span class="zh">F1–F14 全部原样留存</span></div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">89.5×104.5</div>
+            <div class="stat-lbl"><span class="en">mm FR4 · 1.79–3.67 dBi gain</span><span class="zh">mm 尺寸 · 端射增益无陷波</span></div>
+          </div>
+        </div>
+
+        <div class="fig-grid-2">
+          <figure class="fig-card" style="margin:0">
+            <div class="fig-stage">
+              <img src="img/lpda-topologies-en.png" data-src-en="img/lpda-topologies-en.png" data-src-zh="img/lpda-topologies-zh.png" alt="LPDA F1 to F14 topology comparison grid">
+              <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+            </div>
+            <figcaption class="fig-cap">
+              <span class="en">Selected HFSS top views from the 14-topology search: F1–F13 established the −8.90 dB vertical limit (archived intact to produce the client limit report); F14 unfolded the first dipole arm to 59.33 mm inside the board width.</span>
+              <span class="zh">14 轮拓扑探索的代表性 HFSS 俯视图：F1–F13 锁定了传统垂直结构 −8.90 dB 物理极限（模型未覆盖，直接批量导出了给客户的极限论证报告）；F14 前掠 V 形在限宽内展开 59.33 mm 纯直臂。</span>
+            </figcaption>
+          </figure>
+
+          <figure class="fig-card" style="margin:0">
+            <div class="fig-stage">
+              <img src="img/lpda-eval.png" alt="LPDA F14 full-band S11, end-fire gain, F/B ratio, and E/H patterns">
+              <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+            </div>
+            <figcaption class="fig-cap">
+              <span class="en">F14 under multi-frequency adaptive meshing (1/2/4 GHz) and 61-point sweep: 100% pass across 1.00–4.20 GHz (VSWR ≤ 1.92), smooth end-fire gain 1.79–3.67 dBi, F/B up to 10.4 dB, clean E/H patterns.</span>
+              <span class="zh">F14 在 1/2/4 GHz 多频自适应网格与 61 频点精扫下的全波仿真结果：1.00–4.20 GHz 全带 S11 ≤ −10.01 dB，端射增益 1.79–3.67 dBi，前后比最高 10.4 dB。</span>
+            </figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <!-- Cases 3 & 4 -->
+      <div class="fig-grid-2">
+        <article class="case-block" style="margin:0">
+          <div class="case-head">
+            <div>
+              <h3 style="font-size:18px"><span class="en">Case 03 · Ku-Band Coax-to-WR-62 Transition</span><span class="zh">案例三 · Ku 波段同轴-矩形波导转换</span></h3>
+              <p class="case-sub"><span class="en">15–17 GHz · Improved worst S11 from −12.53 dB to −16.77 dB (VSWR ≤ 1.34, S21 ≥ −0.09 dB) using a single-piece machinable stepped ridge; passed ±0.05 mm single-var &amp; ±0.02 mm combined tolerance checks.</span><span class="zh">15–17 GHz · 最差 S11 由 −12.53 dB 优化至 −16.77 dB（VSWR ≤ 1.34，插损 ≤ 0.09 dB），单件可机加工阶梯脊；±0.05 mm 单变量与 ±0.02 mm 组合公差复核通过。</span></p>
+            </div>
+            <span class="badge pass"><span class="en">DELIVERED</span><span class="zh">已交付</span></span>
+          </div>
+          <figure class="fig-card">
+            <div class="fig-stage">
+              <img src="img/ku-sparams-en.png" data-src-en="img/ku-sparams-en.png" data-src-zh="img/ku-sparams-zh.png" alt="Ku-band transition S11 and S21">
+              <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+            </div>
+          </figure>
+        </article>
+
+        <article class="case-block" style="margin:0">
+          <div class="case-head">
+            <div>
+              <h3 style="font-size:18px"><span class="en">Case 04 · Dual-Pol Folded-Waveguide Slot Array</span><span class="zh">案例四 · 双极化折叠波导缝隙阵</span></h3>
+              <p class="case-sub"><span class="en">16.8 GHz · Target −25 dB sidelobe, currently −19.75 dB. Pattern extraction, explicit SLL definitions, and batch studies are working; the remaining 5.25 dB requires further structural optimization.</span><span class="zh">16.8 GHz · 副瓣目标 −25 dB，当前 −19.75 dB。方向图提取、显式副瓣口径与批量 Study 已跑通，剩余 5.25 dB 差距正结合结构调整持续优化。</span></p>
+            </div>
+            <span class="badge wip"><span class="en">IN PROGRESS</span><span class="zh">优化中</span></span>
+          </div>
+          <figure class="fig-card">
+            <div class="fig-stage">
+              <img src="img/folded-pattern-en.png" data-src-en="img/folded-pattern-en.png" data-src-zh="img/folded-pattern-zh.png" alt="Folded waveguide slot array normalized pattern">
+              <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+            </div>
+          </figure>
+        </article>
       </div>
     </div>
   </section>
 
-  <section id="inside">
-    <div class="wrap">
-      <p class="kicker">04 — Inside</p>
-      <h2><span class="en">One screen, three zones</span><span class="zh">一屏三块</span></h2>
-      <figure class="figure" style="margin-bottom:44px">
-        <img src="img/workbench.png" alt="HFSS-AI workbench">
-        <figcaption>
-          <span class="en">Designs and their state on the left, model, curves and metrics in the middle, the agent’s conversation on the right. Real screenshot: the waveguide transition task.</span>
-          <span class="zh">左边是设计和它的状态，中间是模型、曲线和指标，右边是和一个会动手的 AI 的对话。真实截图：波导同轴转换的任务。</span>
-        </figcaption>
-      </figure>
-      <figure class="figure" style="margin:0">
-        <img src="img/designs.png" alt="Design center">
-        <figcaption>
-          <span class="en">One design, one object. Every structure type is filed separately — its own model, its own studies, its own trend. Switching structure is turning a page, not reopening a tool. A task belongs to one design object; a design object can hold many tasks.</span>
-          <span class="zh">一个设计，就是一个对象。每种结构形式单独成册：自己的模型、自己的算例、自己的趋势。换结构是换一页，不是重开一个软件。一个任务只属于一个设计对象；一个设计对象，可以有很多个任务。</span>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <p class="kicker">05 — Connections</p>
-      <h2><span class="en">Both ends are swappable</span><span class="zh">两端皆可替换</span></h2>
-      <p class="sub">
-        <span class="en">Up to the AI model, down to the HFSS worker. Tasks, metric definitions and history stay in the middle, untouched.</span>
-        <span class="zh">向上接 AI 模型，向下接 HFSS worker。任务、指标口径、历史都留在中间，不受影响。</span>
+  <!-- ==================== 04 CONSOLE & DRIVERS ==================== -->
+  <section class="band alt" id="console">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">04 · Web Console &amp; Driving Modes</span><span class="zh">04 · 网页控制台与驱动方式</span></p>
+      <h2 class="section-title">
+        <span class="en">Inspect 3D models &amp; curves live — drive from any AI client</span>
+        <span class="zh">网页端实时监看模型与曲线，多端 AI 自由驱动</span>
+      </h2>
+      <p class="section-lead">
+        <span class="en">Switch views below to inspect the live browser console (click any capture to zoom full resolution), and choose the AI entry point that fits your workflow.</span>
+        <span class="zh">切换下方标签查看控制台各页面截图（点击任意截图可全屏放大看清细节，界面目前为中文）。底层任务与结果统一沉淀，上层支持四种驱动方式。</span>
       </p>
-      <div class="two">
-        <div>
-          <h3 class="up"><span class="en">Upward — the AI</span><span class="zh">向上 — 接 AI</span></h3>
-          <dl>
-            <dt>DeepSeek Harness · ACP</dt>
-            <dd><span class="en">Long-lived session: memory, sub-agents, files and shell.</span><span class="zh">长期存活的会话：记忆、子代理、文件与 shell。</span></dd>
-            <dt>Claude Code · OpenCode · Codex · Gemini CLI</dt>
-            <dd><span class="en">Command-line agents — same CLAUDE.md, same hfss.py, same scripts.</span><span class="zh">命令行 Agent，读同一份 CLAUDE.md，跑同一个 hfss.py。</span></dd>
-            <dt>Anthropic · OpenAI-compatible</dt>
-            <dd><span class="en">DeepSeek, Qwen, Kimi, Zhipu, local Ollama — bring a key.</span><span class="zh">DeepSeek、通义、Kimi、智谱、本地 Ollama，填 key 即用。</span></dd>
-          </dl>
+
+      <div class="console-tabs" role="tablist">
+        <button class="console-tab active" type="button" data-pane="c-workbench"><span class="en">Design Workbench</span><span class="zh">设计工作台</span></button>
+        <button class="console-tab" type="button" data-pane="c-designs"><span class="en">Design Object Center</span><span class="zh">设计对象对比</span></button>
+        <button class="console-tab" type="button" data-pane="c-newtask"><span class="en">Task Setup</span><span class="zh">新建任务</span></button>
+      </div>
+
+      <div id="c-workbench" class="console-pane active">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage">
+            <img src="img/workbench.png" alt="HFSS-AI Web Workbench">
+            <span class="zoom-pill"><span class="en">Click to inspect full resolution</span><span class="zh">点击查看高清大图</span></span>
+          </div>
+          <figcaption class="fig-cap">
+            <span class="en"><strong>Design Workbench:</strong> topology cards across the top, schematic &amp; interactive 3D viewport on the left, live S-parameter overlays and spec margins in the center, and the agent's reasoning/command log on the right.</span>
+            <span class="zh"><strong>设计工作台：</strong>顶部按结构排开设计卡片，左侧实时查看示意图与交互式 3D 模型，中间对比 S 参数曲线和指标余量，右侧同步展示 AI 推理与命令执行记录。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div id="c-designs" class="console-pane">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage">
+            <img src="img/designs.png" alt="Design Object Center in HFSS-AI">
+            <span class="zoom-pill"><span class="en">Click to inspect full resolution</span><span class="zh">点击查看高清大图</span></span>
+          </div>
+          <figcaption class="fig-cap">
+            <span class="en"><strong>Design Object Center:</strong> each candidate topology keeps its own 3D model, all overlaid runs, hard constraints, and an auto-computed single-variable sensitivity table.</span>
+            <span class="zh"><strong>设计对象页：</strong>每个候选拓扑独立归档，集中展示自己的 3D 模型、全部算例曲线叠加、硬约束条件以及程序自动统计的参数敏感度趋势表。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div id="c-newtask" class="console-pane">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage">
+            <img src="img/newtask-clean.png" style="max-height:540px;width:auto" alt="Structured New Task Dialog">
+            <span class="zoom-pill"><span class="en">Click to inspect full resolution</span><span class="zh">点击查看高清大图</span></span>
+          </div>
+          <figcaption class="fig-cap">
+            <span class="en"><strong>Structured Task Creation:</strong> pick task type (Spec / Paper Reproduction / Exploration), enter frequency band, metrics, hard constraints, and attach PDF references before handing off to the AI.</span>
+            <span class="zh"><strong>新建任务：</strong>选择任务类型（技术指标 / 文献复现 / 自由探索），填写频段、设计指标与约束偏好，上传参考 PDF 后直接交由 AI 规划执行。</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="grid-4">
+        <div class="driver-card">
+          <h4><span class="en">1. External AI IDE / Agent</span><span class="zh">1. 外部 AI IDE / Agent</span></h4>
+          <p><span class="en">Antigravity, Claude Code, Codex, etc. edit <code>designs/*.py</code>, read PDFs, run analytical synthesis, and drive HFSS via <code>hfss.py</code>.</span><span class="zh">Antigravity、Claude Code 等直接读写建模脚本、查阅论文、结合解析综合并通过 <code>hfss.py</code> 驱动远端求解，最适合复杂新结构。</span></p>
         </div>
-        <div>
-          <h3 class="down"><span class="en">Downward — HFSS</span><span class="zh">向下 — 接 HFSS</span></h3>
-          <dl>
-            <dt>Worker on the AEDT machine</dt>
-            <dd><span class="en">A resident Python service drives the solver through PyAEDT.</span><span class="zh">AEDT 机器上常驻的 Python 服务，通过 PyAEDT 驱动求解器。</span></dd>
-            <dt>SSH · local · manual address</dt>
-            <dd><span class="en">Pick the connection that fits the machine.</span><span class="zh">远程 SSH、本机、手动地址，按机器条件选。</span></dd>
-            <dt>Resumable long runs</dt>
-            <dd><span class="en">If the link drops, the worker comes back and the task continues.</span><span class="zh">链路断了 worker 自动拉起，长任务继续跑。</span></dd>
-          </dl>
+        <div class="driver-card">
+          <h4><span class="en">2. Built-in Web Chat</span><span class="zh">2. 网页内嵌对话</span></h4>
+          <p><span class="en">Chat directly inside the console backed by DeepSeek Harness ACP, Claude Code CLI, or Anthropic/OpenAI-compatible APIs &amp; Ollama.</span><span class="zh">浏览器右侧直接对话调参，后台接 DeepSeek Harness ACP、Claude Code CLI 或兼容 API / 本地 Ollama，零命令行门槛。</span></p>
+        </div>
+        <div class="driver-card">
+          <h4><span class="en">3. Harness Sidebar Plugin</span><span class="zh">3. Harness 宿主插件</span></h4>
+          <p><span class="en">Embed HFSS-AI in DeepSeek Harness Web via <code>dsh-plugin</code> using structured tools (<code>hfss_context</code>, <code>hfss_cli</code>).</span><span class="zh">通过 <code>dsh-plugin</code> 嵌入 DeepSeek Harness 网页侧栏，以结构化工具读取状态和触发仿真，日志规整可审计。</span></p>
+        </div>
+        <div class="driver-card">
+          <h4><span class="en">4. Manual + AI Hybrid</span><span class="zh">4. 网页手动混跑</span></h4>
+          <p><span class="en">Adjust parameters or launch sweeps in the browser at any time — every manual run is logged into the same task timeline for the AI.</span><span class="zh">工程师随时在网页手动改参试算，结果自动写入当前任务记录，AI 下一轮直接接着你的结果继续优化。</span></p>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="proof">
-    <div class="wrap">
-      <p class="kicker">06 — Evidence</p>
-      <h2><span class="en">Results before claims</span><span class="zh">有结果，再说能力</span></h2>
-      <div class="proof">
+  <!-- ==================== 05 COMPARISON ==================== -->
+  <section class="band" id="compare">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">05 · Architecture Comparison</span><span class="zh">05 · 方案对比</span></p>
+      <h2 class="section-title">
+        <span class="en">HFSS-AI vs. raw PyAEDT vs. generic HFSS MCP</span>
+        <span class="zh">HFSS-AI 与原生 PyAEDT、通用 HFSS MCP 的区别</span>
+      </h2>
+      <p class="section-lead">
+        <span class="en">These sit at different layers: PyAEDT is the underlying solver SDK (which HFSS-AI calls directly), MCP is a transport protocol, and HFSS-AI is the stateful workflow and verification layer.</span>
+        <span class="zh">三者处于不同抽象层：PyAEDT 是底层求解器 SDK（HFSS-AI 底层直接调用官方 PyAEDT），MCP 是工具通信协议，而 HFSS-AI 负责任务状态管理、建模防错与人机协同。</span>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="en">Dimension</span><span class="zh">对比项</span></th>
+              <th><span class="en">Raw PyAEDT (LLM Scripts)</span><span class="zh">原生 PyAEDT（AI 直写脚本）</span></th>
+              <th><span class="en">Generic HFSS MCP Server</span><span class="zh">通用 HFSS MCP Server</span></th>
+              <th><span class="en">HFSS-AI Platform</span><span class="zh">HFSS-AI 平台</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="en">Modeling</span><span class="zh">建模方式</span></strong></td>
+              <td><span class="en">Imperative scripts; agents rewrite and rebuild from scratch on edits</span><span class="zh">容易写成一次性硬编码脚本，改尺寸就删模型重画</span></td>
+              <td><span class="en">Dozens of atomic CAD calls; a 64-element array fragments context and burns tokens</span><span class="zh">把画方块/端口拆成上百次 tool call，画大型阵列极易断链</span></td>
+              <td class="col-hi"><span class="en">One symbolic <code>designs/*.py</code> deployed once drives dry-run, Web 3D, and HFSS variables</span><span class="zh">单文件符号参数化 <code>designs/*.py</code> 一次 <code>deploy</code>，驱动干跑、网页 3D 与 HFSS</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">Pre-solve check</span><span class="zh">求解前核验</span></strong></td>
+              <td><span class="en">None — bad coords fail inside HFSS or waste solver time</span><span class="zh">无预检，坐标出错往往等进 HFSS 报错或算完才发现</span></td>
+              <td><span class="en">Forwards broken arguments directly to AEDT</span><span class="zh">缺少领域检查，错误参数直接透传给求解器</span></td>
+              <td class="col-hi"><span class="en">Offline <code>look</code> (coords, contacts, DC path, <code>_look.png</code>) + mandatory <code>selfcheck</code> gate</span><span class="zh">不启 AEDT 先 <code>look</code> 查坐标/接触/通路出图，未写 <code>selfcheck</code> 拒绝求解</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">3–6 h runs</span><span class="zh">长程稳定性</span></strong></td>
+              <td><span class="en">Blocking shell; drops on disconnect or context compaction</span><span class="zh">终端阻塞，断连丢现场，长对话压缩后容易失忆</span></td>
+              <td><span class="en">15-min solves hit RPC/stdio timeouts; no persistent design memory</span><span class="zh">单次 15 分钟求解易触发 RPC 超时，无跨轮工程记忆</span></td>
+              <td class="col-hi"><span class="en">Resident async worker, resumable studies, variation cache, disk-backed <code>form/exp/brief</code></span><span class="zh">远端常驻异步 Worker、Study 续跑、缓存复用、<code>form/exp/brief</code> 外存记忆</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">Multi-topology</span><span class="zh">多方案留存</span></strong></td>
+              <td><span class="en">Manual folder copies; easy to overwrite prior runs</span><span class="zh">手工拷贝文件夹，容易误覆盖历史方案</span></td>
+              <td><span class="en">Flat tool responses without versioned design history</span><span class="zh">缺少版本隔离和参数趋势汇总</span></td>
+              <td class="col-hi"><span class="en">One topology = one isolated <code>&lt;Name&gt;_&lt;rev&gt;</code> Design; all history stays audit-ready</span><span class="zh">一拓扑一独立 <code>&lt;Name&gt;_&lt;rev&gt;</code> Design，历史模型与曲线原样可查</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">Collaboration</span><span class="zh">人机协作</span></strong></td>
+              <td><span class="en">Black-box terminal; must grab remote AEDT GUI to inspect</span><span class="zh">纯终端黑盒，看模型要抢占远程桌面</span></td>
+              <td><span class="en">Text-only chat log</span><span class="zh">仅限聊天窗口文字交互</span></td>
+              <td class="col-hi"><span class="en">Shared Web Console: live 3D, overlaid curves, bidirectional manual + AI run history</span><span class="zh">共享网页控制台：实时 3D、曲线叠加、手动试算结果同步写进 AI 上下文</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 06 TRIAL APPLICATION ==================== -->
+  <section class="band alt" id="trial">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">06 · Free Trial</span><span class="zh">06 · 试用申请</span></p>
+      <h2 class="section-title">
+        <span class="en">Submit an antenna spec to try HFSS-AI</span>
+        <span class="zh">提交天线指标，申请一次免费试用</span>
+      </h2>
+      <p class="section-lead">
+        <span class="en">HFSS-AI is still in private development and not yet packaged for download. If you want to test it on a real antenna problem, email your specifications and reference papers — I will run the design loop through HFSS-AI and send back the full-wave simulation results.</span>
+        <span class="zh">平台目前仍在持续开发中，暂未公开安装包。如果你想看看它处理真实天线设计课题的实际效果，可以通过邮件提交天线指标与参考资料，我审核后用这套 HFSS-AI 平台完成仿真设计，再把结果回复给你。</span>
+      </p>
+
+      <div class="trial-grid">
         <div>
-          <figure class="figure"><img src="img/ku-sparams.png" alt="S-parameters"></figure>
-          <p class="big">−16.77 <small>dB worst S11</small></p>
-          <p><span class="en">Coaxial-to-rectangular waveguide transition, 15–17 GHz. From −12.53 dB to −16.77 dB — about 4.2 dB. Tolerance re-checks at ±0.05 mm (single variable) and ±0.02 mm (combined) passed. Delivered.</span>
-          <span class="zh">同轴—矩形波导转换，15–17 GHz。从 −12.53 dB 到 −16.77 dB，约 4.2 dB 的提升；±0.05 mm 单变量与 ±0.02 mm 组合公差复核均通过。已交付。</span></p>
+          <ol class="trial-steps">
+            <li>
+              <span class="step-badge">01</span>
+              <div>
+                <strong><span class="en">Send antenna specs &amp; reference papers</span><span class="zh">邮件发送指标需求与参考资料</span></strong>
+                <span><span class="en">Include frequency band, polarization, target S11/VSWR, gain, AR/SLL/HPBW, size and substrate constraints, plus any reference PDFs or sketches.</span><span class="zh">写清频段、极化、S11/VSWR、增益、轴比或副瓣、外廓尺寸与板材约束；有参考论文 PDF、DOI 或草图可一并附上。</span></span>
+              </div>
+            </li>
+            <li>
+              <span class="step-badge">02</span>
+              <div>
+                <strong><span class="en">Scope check &amp; one-trial verification</span><span class="zh">评估仿真规模并核对试用资格</span></strong>
+                <span><span class="en">I confirm the problem fits a single-trial compute budget and check the 1-trial-per-person quota before queuing the simulation.</span><span class="zh">收到后会先确认课题规模是否在单次算力范围内，并核对每人限 1 次的试用资格，确认后安排运行。</span></span>
+              </div>
+            </li>
+            <li>
+              <span class="step-badge">03</span>
+              <div>
+                <strong><span class="en">Receive HFSS views, curves &amp; summary</span><span class="zh">邮件获取模型图、仿真曲线与结论</span></strong>
+                <span><span class="en">Once finished, you receive the HFSS geometry views, full-wave S-parameter and pattern plots, and a concise design summary (please sanitize confidential projects first).</span><span class="zh">完成后将 HFSS 模型视图、全波 S 参数与方向图曲线以及主要尺寸结论通过邮件发回（涉密项目请先做脱敏处理）。</span></span>
+              </div>
+            </li>
+          </ol>
+
+          <div class="quota-box">
+            <span class="en"><strong>One free trial per person:</strong> Because workstation solver capacity is limited, please email from a university or company address (<code>.edu</code> / corporate domain), or include one public profile link (GitHub, Google Scholar, ORCID, or LinkedIn) for verification.</span>
+            <span class="zh"><strong>每人限免费试用 1 次：</strong>由于工作站求解算力有限，请尽量使用高校或单位邮箱发送（如 <code>.edu.cn</code> / 企业域名），或在正文中附一个可公开核验的主页链接（GitHub、Google Scholar、ORCID 或 LinkedIn）。</span>
+          </div>
         </div>
-        <div>
-          <figure class="figure"><img src="img/folded-pattern.png" alt="Radiation pattern"></figure>
-          <p class="big">−19.75 <small>dB sidelobe · target −25</small></p>
-          <p><span class="en">Dual-polarized folded-waveguide slot array, 16.8 GHz. Target −25 dB, currently −19.75 dB — 5.25 dB to go. Extraction, metric definition and batch study are working; what is left is the structure itself. Shown on purpose: the platform is in development, and it says so.</span>
-          <span class="zh">双极化折叠波导缝隙阵，16.8 GHz。目标 −25 dB，当前 −19.75 dB，还差 5.25 dB。取数、指标口径和批量研究已经跑通，剩下的是结构本身。这一页是故意放上来的：平台在开发中，就把话说明白。</span></p>
+
+        <div class="mail-sheet">
+          <div class="mail-sheet-head">
+            <span>To: woodybuendia@gmail.com</span>
+            <button class="copy-btn" type="button" data-copy-target="trial-tpl">
+              <span class="en">Copy Template</span><span class="zh">复制模板</span>
+            </button>
+          </div>
+          <pre id="trial-tpl" class="mail-sheet-body"><span class="en">Subject: [HFSS-AI Trial] &lt;Antenna Type &amp; Band, e.g. 2.4 GHz Patch&gt;
+
+1. Applicant &amp; Verification (1 trial / person):
+   - Name / Affiliation:
+   - Public profile (GitHub / Scholar / ORCID / LinkedIn):
+
+2. Antenna Specifications:
+   - Frequency band:
+   - Polarization &amp; port (e.g. 50 Ohm coax / microstrip):
+   - Return loss / VSWR target:
+   - Gain / AR / SLL / HPBW targets:
+
+3. Physical &amp; Process Constraints:
+   - Max outline &amp; profile (L × W × H mm):
+   - Substrate (material, er, thickness):
+   - Hard constraints (what must not change):
+
+4. Reference Material (attach PDF or paste DOI / link):
+   - </span><span class="zh">主题：[HFSS-AI 试用] &lt;天线类型与频段，例如 5.8 GHz 微带阵&gt;
+
+1. 申请人信息（每人限免费试用 1 次）：
+   - 称呼 / 单位或学校：
+   - 公开主页链接（GitHub / Google Scholar / ORCID / LinkedIn 任选其一，使用单位邮箱可不填）：
+
+2. 天线技术指标：
+   - 工作频段：
+   - 极化方式与馈电形式（如 50 Ω 同轴 / 微带 / 波导）：
+   - 回波损耗 S11 / 驻波比 VSWR 指标：
+   - 增益 / 轴比 / 副瓣 / 波束宽度等要求：
+
+3. 尺寸与工艺约束：
+   - 外廓尺寸上限（长 × 宽 × 高 mm）：
+   - 基板材料、介电常数与厚度：
+   - 硬性限制（哪些结构或边界不能动）：
+
+4. 参考资料（可附论文 PDF、草图，或贴 DOI / 链接）：
+   - </span></pre>
+          <div class="mail-sheet-foot">
+            <a class="btn btn-primary en" href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%20Trial%5D%20Antenna%20Request&body=1.%20Name%20%2F%20Affiliation%20%26%20Profile%20link%3A%0A%0A2.%20Frequency%20band%20%26%20RF%20specs%20(S11%2FVSWR%2C%20Gain%2C%20AR%2FSLL)%3A%0A%0A3.%20Size%20%26%20substrate%20constraints%3A%0A%0A4.%20Reference%20paper%20DOI%20%2F%20notes%20(attach%20PDF%20if%20any)%3A">Open Mail Client →</a>
+            <a class="btn btn-primary zh" href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%20%E8%AF%95%E7%94%A8%5D%20%E5%A4%A9%E7%BA%BF%E4%BB%BF%E7%9C%9F%E7%94%B3%E8%AF%B7&body=1.%20%E7%A7%B0%E5%91%BC%20%2F%20%E5%8D%95%E4%BD%8D%E6%88%96%E5%AD%A6%E6%A0%A1%EF%BC%88%E5%8F%8A%E5%85%AC%E5%BC%80%E4%B8%BB%E9%A1%B5%E9%93%BE%E6%8E%A5%EF%BC%89%EF%BC%9A%0A%0A2.%20%E5%B7%A5%E4%BD%9C%E9%A2%91%E6%AE%B5%E4%B8%8E%E5%A4%A9%E7%BA%BF%E6%8C%87%E6%A0%87%EF%BC%88S11%2FVSWR%E3%80%81%E5%A2%9E%E7%9B%8A%E3%80%81%E8%BD%B4%E6%AF%94%2F%E5%89%AF%E7%93%A3%EF%BC%89%EF%BC%9A%0A%0A3.%20%E5%B0%BA%E5%AF%B8%E3%80%81%E6%9D%BF%E6%9D%90%E4%B8%8E%E5%B7%A5%E8%89%BA%E7%BA%A6%E6%9D%9F%EF%BC%9A%0A%0A4.%20%E5%8F%82%E8%80%83%E6%96%87%E7%8C%AE%20DOI%20%E6%88%96%E8%AF%B4%E6%98%8E%EF%BC%88%E5%8F%AF%E9%99%84%20PDF%EF%BC%89%EF%BC%9A">打开邮箱发送申请 →</a>
+            <span style="font-family:var(--mono);font-size:12px;color:var(--muted)">woodybuendia@gmail.com</span>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="status">
-    <div class="wrap">
-      <p class="kicker">07 — Status</p>
-      <h2><span class="en">In development</span><span class="zh">开发中</span></h2>
-      <p class="sub">
-        <span class="en">No public build yet. This page is an introduction, not a product page.</span>
-        <span class="zh">还没有公开版本。这里只是介绍，不是产品页。</span>
-      </p>
-      <div class="status">
-        <div>
-          <h3 style="color:var(--sage)"><span class="en">Working</span><span class="zh">已经可以</span></h3>
-          <ul>
-            <li><span class="en">Full loop for a single device: model, solve, judge, record</span><span class="zh">单个器件的完整闭环：建模、求解、判据、记录</span></li>
-            <li><span class="en">Parallel comparison, feasible designs filtered out automatically</span><span class="zh">多方案并行比较，自动筛出可行解</span></li>
-            <li><span class="en">One definition for patterns, S-parameters and VSWR</span><span class="zh">方向图、S 参数、驻波等指标的统一定义</span></li>
-            <li><span class="en">Resumable long runs; results exportable and re-checkable</span><span class="zh">长任务断点可续，结果可导出、可复核</span></li>
-          </ul>
+  <!-- ==================== 07 FAQ ==================== -->
+  <section class="band" id="faq">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">07 · FAQ</span><span class="zh">07 · 常见问题</span></p>
+      <h2 class="section-title">
+        <span class="en">Common questions</span>
+        <span class="zh">常见问题解答</span>
+      </h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3><span class="en">Does it run real ANSYS HFSS or a surrogate model?</span><span class="zh">底层是代理模型，还是真实 ANSYS HFSS？</span></h3>
+          <p><span class="en">It drives real ANSYS HFSS (AEDT 2026.1) via official PyAEDT. Every S-parameter and radiation pattern shown on this site comes directly from full-wave FEM simulation.</span><span class="zh">底层通过官方 PyAEDT 驱动真实的 ANSYS HFSS（AEDT 2026.1）。页面中展示的所有 S 参数与方向图均由全波有限元直接计算得到，不使用黑盒拟合替代。</span></p>
         </div>
-        <div>
-          <h3 style="color:var(--accent)"><span class="en">In progress</span><span class="zh">还在做</span></h3>
-          <ul>
-            <li><span class="en">Design and optimization of complex arrays</span><span class="zh">复杂阵列的设计和优化</span></li>
-            <li><span class="en">Manufacturing tolerance and manufacturability constraints</span><span class="zh">加工公差与可制造性约束</span></li>
-            <li><span class="en">From one design to a product</span><span class="zh">从「一个设计」到「一套产品」的工程化</span></li>
-            <li><span class="en">Concurrent tasks</span><span class="zh">多任务并发</span></li>
-          </ul>
+        <div class="faq-item">
+          <h3><span class="en">Why build a full platform instead of just an HFSS MCP?</span><span class="zh">为什么不直接做一个 HFSS MCP？</span></h3>
+          <p><span class="en">Drawing a 64-element array through atomic MCP calls fragments context and breaks on 15-minute solves. HFSS-AI relies on declarative parametric Python files, offline geometry checks, and an async worker; MCP can sit on top as a thin adapter later if needed.</span><span class="zh">用原子 MCP 工具逐步画 64 单元阵列极易断链且很占上下文，单次 15 分钟求解也常触发超时。把建模收敛为参数化文件、加上离线审图和常驻异步 Worker 才能稳定跑完长任务。</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Which AI models and clients are supported?</span><span class="zh">支持接入哪些 AI 模型和客户端？</span></h3>
+          <p><span class="en">Task state lives on disk, decoupled from the LLM. It supports external coding agents via <code>hfss.py</code> (Antigravity, Claude Code, Codex, DeepSeek Harness) as well as built-in Web Console backends (DeepSeek Harness ACP, Claude Code CLI, Anthropic/OpenAI-compatible APIs, local Ollama).</span><span class="zh">任务状态与大模型解耦。既支持通过 <code>hfss.py</code> 接入 Antigravity、Claude Code、Codex、DeepSeek Harness，也支持在网页端使用 ACP 持久会话、Anthropic / OpenAI 兼容 API 或本地 Ollama。</span></p>
+        </div>
+        <div class="faq-item">
+          <h3><span class="en">Is the source code publicly released?</span><span class="zh">目前是否开源或提供安装包？</span></h3>
+          <p><span class="en">Not yet — the platform is still actively evolving alongside complex array and wideband PCB projects. For now you can try it on a real antenna requirement via the email trial above, and follow the GitHub repo for future release updates.</span><span class="zh">暂未公开源码与安装包，目前仍在结合真实阵列与宽带天线课题持续完善。现阶段欢迎通过上方邮件试用体验，后续发布计划会同步更新在 GitHub 仓库中。</span></p>
         </div>
       </div>
-      <p class="note" style="margin-top:34px">
-        <span class="en">It is not a general-purpose simulation API; it is an experiment in putting AI into a real design process.</span>
-        <span class="zh">它不是一个通用仿真软件 API，而是把 AI 放进真实设计流程的一次实验。</span>
-      </p>
     </div>
   </section>
 
-  <section>
-    <div class="wrap">
-      <p class="kicker">08 — How to see the AI</p>
-      <h2><span class="en">Assistant? Replacement? Amplifier.</span><span class="zh">助手？替代者？还是放大器</span></h2>
-      <p class="sub" style="margin-bottom:26px">
-        <span class="en">Each answer is only half right. The real difference is who carries the judgement.</span>
-        <span class="zh">三种说法都只对一半。真正的区别是：谁在承担判断。</span>
-      </p>
-      <blockquote>
-        <span class="en">“It amplifies the designer’s judgement. It does not replace the designer.”</span>
-        <span class="zh">“它放大设计师的判断，而不是取代设计师。”</span>
-      </blockquote>
-      <p class="sub" style="margin-top:30px;margin-bottom:0">
-        <span class="en">The machine spreads the possibilities out; you tell it what you have in mind; it builds it.</span>
-        <span class="zh">机器把可能性铺开，把你的想法告诉 AI，AI 来实现。</span>
-      </p>
-    </div>
-  </section>
-
-  <section class="join" style="border-bottom:0">
-    <div class="wrap">
-      <p class="kicker">09 — Waiting list</p>
-      <h2><span class="en">Try it when the first build is ready</span><span class="zh">第一个版本做好时，来试用</span></h2>
-      <p>
-        <span class="en">Write to the address below with the subject <code>HFSS-AI waiting list</code>. A short note about your device and your HFSS setup helps us pick the first testers.</span>
-        <span class="zh">发邮件到下面的地址，主题写 <code>HFSS-AI waiting list</code>。简单说一下你的器件和 HFSS 环境，会帮我们挑出第一批试用者。</span>
-      </p>
-      <p style="margin-top:26px">
-        <a class="mail" href="mailto:woodybuendia@gmail.com?subject=HFSS-AI%20waiting%20list">woodybuendia@gmail.com</a>
-      </p>
+  <!-- ==================== RF NAVY HANDBOOK BANNER ==================== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-banner">
+        <svg class="cta-banner-svg" viewBox="0 0 300 300" fill="none" stroke="#93c5fd" stroke-width="1.2" aria-hidden="true">
+          <circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="85"/><circle cx="150" cy="150" r="130"/>
+          <line x1="150" y1="10" x2="150" y2="290"/><line x1="10" y1="150" x2="290" y2="150"/>
+        </svg>
+        <h2>
+          <span class="en">Explore the 9-chapter technical handbook</span>
+          <span class="zh">阅读完整 9 章平台技术手册</span>
+        </h2>
+        <p>
+          <span class="en">Read the full breakdown of the four-layer stack, <code>hfss.py</code> commands, four driving modes, multi-hour antenna optimization traces, and development roadmap.</span>
+          <span class="zh">按章节查看四层架构、<code>hfss.py</code> 常用命令、四种驱动方式对比、两大复杂项目的完整优化复盘与当前开发路线。</span>
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-light" href="guide.html">
+            <span class="en">Open Platform Guide</span>
+            <span class="zh">打开平台手册</span>
+          </a>
+          <a class="btn btn-ghost" href="#trial">
+            <span class="en">Request a Trial</span>
+            <span class="zh">申请免费试用</span>
+          </a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 
-<footer class="wrap">
-  <span class="credit">Designed by WoodyBuendia · 2026</span>
-  <span>
-    <span class="en">This repository is an introduction only. No source code is published.</span>
-    <span class="zh">本仓库只做介绍，不包含源代码。</span>
-  </span>
+<!-- ==================== FOOTER ==================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          </span>
+          <span>HFSS-AI</span>
+        </div>
+        <p style="margin:0;max-width:340px;line-height:1.65">
+          <span class="en">AI-driven antenna design and full-wave optimization platform for ANSYS HFSS. Maintained by WoodyBuendia.</span>
+          <span class="zh">AI 驱动的 ANSYS HFSS 天线设计与全波优化平台。由 WoodyBuendia 开发与维护。</span>
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4><span class="en">Platform Guide</span><span class="zh">平台手册</span></h4>
+        <ul>
+          <li><a href="guide.html#ch-why"><span class="en">01 · Design Motivation</span><span class="zh">01 · 为什么做这个平台</span></a></li>
+          <li><a href="guide.html#ch-arch"><span class="en">02 · Four-Layer Stack</span><span class="zh">02 · 四层解耦架构</span></a></li>
+          <li><a href="guide.html#ch-safeguards"><span class="en">03 · Core Safeguards</span><span class="zh">03 · 四项核心防错机制</span></a></li>
+          <li><a href="guide.html#ch-loop"><span class="en">04 · Seven-Step Loop</span><span class="zh">04 · 七步闭环与命令</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4><span class="en">Cases &amp; Specs</span><span class="zh">案例与对比</span></h4>
+        <ul>
+          <li><a href="guide.html#ch-drivers"><span class="en">06 · Four Driving Modes</span><span class="zh">06 · 四种驱动方式</span></a></li>
+          <li><a href="guide.html#ch-cases"><span class="en">07 · Multi-Hour Case Studies</span><span class="zh">07 · 两大长程项目复盘</span></a></li>
+          <li><a href="guide.html#ch-compare"><span class="en">08 · PyAEDT vs. MCP</span><span class="zh">08 · PyAEDT 与 MCP 对比</span></a></li>
+          <li><a href="guide.html#ch-status"><span class="en">09 · Status &amp; Trial</span><span class="zh">09 · 当前进度与试用</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4><span class="en">Links</span><span class="zh">相关链接</span></h4>
+        <ul>
+          <li><a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub · HFSS-AI ↗</a></li>
+          <li><a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Previous Blog ↗</span><span class="zh">旧博客归档 ↗</span></a></li>
+          <li><a href="mailto:woodybuendia@gmail.com">woodybuendia@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 WoodyBuendia · woodybuendia.site</span>
+      <span><span class="en">Project overview &amp; technical documentation · ANSYS and HFSS are trademarks of ANSYS, Inc.</span><span class="zh">本站用于项目介绍与技术文档展示 · ANSYS 与 HFSS 为 ANSYS, Inc. 商标。</span></span>
+    </div>
+  </div>
 </footer>
 
-<script>
-  (function(){
-    var body = document.body;
-    var en = document.getElementById('en');
-    var zh = document.getElementById('zh');
-    function set(lang){
-      body.setAttribute('data-lang', lang);
-      en.setAttribute('aria-pressed', lang === 'en');
-      zh.setAttribute('aria-pressed', lang === 'zh');
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-      try{ localStorage.setItem('hfss-ai-lang', lang); }catch(e){}
-    }
-    en.addEventListener('click', function(){ set('en'); });
-    zh.addEventListener('click', function(){ set('zh'); });
-    var saved = null;
-    try{ saved = localStorage.getItem('hfss-ai-lang'); }catch(e){}
-    var q = null;
-    try{ q = new URLSearchParams(location.search).get('lang'); }catch(e){}
-    var guess = q || saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en');
-    set(guess);
-  })();
-</script>
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+  <div class="lightbox-inner">
+    <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt=""></div>
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+</div>
+
+<button id="back-top" class="back-top" type="button" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/site.js"></script>
 </body>
 </html>

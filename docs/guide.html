@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform Guide · HFSS-AI</title>
+<meta name="description" content="Nine-chapter engineering guide for HFSS-AI: architecture, offline geometry checks, CLI loop, driving modes, full-wave antenna case studies, and trial application.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-lang="en">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+          <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>
+        </svg>
+      </span>
+      <span>HFSS-AI</span>
+      <span class="brand-tag en">Platform Guide</span>
+      <span class="brand-tag zh">平台手册</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+      <a href="guide.html" class="active"><span class="en">Guide</span><span class="zh">平台手册</span></a>
+      <a href="index.html#cases"><span class="en">Case Studies</span><span class="zh">仿真案例</span></a>
+      <a href="index.html#console"><span class="en">Console</span><span class="zh">网页端</span></a>
+      <a href="index.html#compare"><span class="en">Compare</span><span class="zh">方案对比</span></a>
+      <a href="index.html#trial"><span class="en">Trial</span><span class="zh">试用申请</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener">
+        <span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span>
+      </a>
+      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en" type="button" aria-pressed="true">EN</button>
+        <button id="lang-zh" type="button" aria-pressed="false">中文</button>
+      </div>
+
+      <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+    <a href="guide.html"><span class="en">Platform Guide</span><span class="zh">平台手册</span></a>
+    <a href="index.html#cases"><span class="en">Case Studies</span><span class="zh">仿真案例</span></a>
+    <a href="index.html#trial"><span class="en">Request a Trial</span><span class="zh">试用申请</span></a>
+    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
+  </div>
+</header>
+
+<div class="guide-shell">
+  <!-- LEFT CHAPTER SIDEBAR -->
+  <aside class="guide-sidebar" aria-label="Chapters">
+    <div class="sidebar-head">
+      <strong><span class="en">HFSS-AI Platform Guide</span><span class="zh">HFSS-AI 平台手册</span></strong>
+      <span><span class="en">9 Chapters · Technical Overview</span><span class="zh">共 9 章 · 完整介绍</span></span>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">PART I · ARCHITECTURE</span><span class="zh">第一篇 · 背景与架构</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#ch-why" class="active"><span class="num">01</span><span class="en">Why HFSS-AI</span><span class="zh">为什么做这个平台</span></a></li>
+        <li><a href="#ch-arch"><span class="num">02</span><span class="en">Four-Layer Stack</span><span class="zh">四层解耦架构</span></a></li>
+        <li><a href="#ch-safeguards"><span class="num">03</span><span class="en">Four Safeguards</span><span class="zh">四项核心防错机制</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">PART II · WORKFLOW</span><span class="zh">第二篇 · 流程与协同</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#ch-loop"><span class="num">04</span><span class="en">Seven-Step Loop &amp; CLI</span><span class="zh">七步闭环与常用命令</span></a></li>
+        <li><a href="#ch-console"><span class="num">05</span><span class="en">Web Console &amp; Review</span><span class="zh">网页控制台与协同</span></a></li>
+        <li><a href="#ch-drivers"><span class="num">06</span><span class="en">Four Driving Modes</span><span class="zh">四种驱动方式对比</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">PART III · CASES &amp; COMPARE</span><span class="zh">第三篇 · 案例与对比</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#ch-cases"><span class="num">07</span><span class="en">Multi-Hour Case Studies</span><span class="zh">两大长程项目复盘</span></a></li>
+        <li><a href="#ch-compare"><span class="num">08</span><span class="en">PyAEDT vs. MCP</span><span class="zh">PyAEDT 与 MCP 对比</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">PART IV · STATUS &amp; TRIAL</span><span class="zh">第四篇 · 进度与试用</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#ch-status"><span class="num">09</span><span class="en">Status &amp; Trial Request</span><span class="zh">当前进度与试用申请</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CENTER ARTICLE -->
+  <article class="guide-article">
+    <div class="guide-crumb">
+      <span class="en">HFSS-AI · PLATFORM GUIDE · 9 CHAPTERS</span>
+      <span class="zh">HFSS-AI · 平台技术手册 · 共 9 章</span>
+    </div>
+    <h1>
+      <span class="en">How HFSS-AI Handles Complex Antenna Modeling &amp; Multi-Hour Optimization</span>
+      <span class="zh">HFSS-AI 平台介绍：架构、防错机制与长程优化实践</span>
+    </h1>
+    <p class="guide-intro">
+      <span class="en">This handbook covers how the platform is architected, how each safeguard keeps full-wave HFSS runs reliable across hours of iteration, how engineers collaborate through the Web Console, and detailed post-mortems of two complex antenna builds.</span>
+      <span class="zh">本手册按章节介绍 HFSS-AI 的四层架构、建模防错机制、命令行闭环、四种驱动方式，并结合 L 波段 8×8 圆极化阵列和 1–4 GHz 小型化 PCB 对数周期天线两个复杂项目，复盘长程自主优化的全过程。</span>
+    </p>
+
+    <!-- CH 01 -->
+    <section class="chapter" id="ch-why">
+      <div class="chapter-kicker">CHAPTER 01</div>
+      <h2><span class="en">Why build a dedicated platform around HFSS</span><span class="zh">为什么需要专门的 HFSS AI 平台</span></h2>
+      <p>
+        <span class="en">On a challenging antenna or microwave design, running the finite-element solver is only part of the work. Maintaining clean parametric 3D CAD, verifying port alignment and grounding, comparing dozens of candidates under consistent cut definitions, and remembering why a topology hit a physical ceiling hours earlier consume most of the design cycle.</span>
+        <span class="zh">在有难度的天线与微波器件研发中，单次有限元求解只占一部分时间，大量精力消耗在求解器外围：维护复杂三维参数化模型、核对端口与接地、按统一口径比对数十次仿真曲线，以及在数小时迭代后清楚记住之前每条路线的物理瓶颈。</span>
+      </p>
+      <p>
+        <span class="en">Pointing an LLM directly at raw PyAEDT scripts runs into five recurring failure modes:</span>
+        <span class="zh">直接让大模型编写原生 PyAEDT 脚本，在复杂项目里往往会遇到五个反复出现的问题：</span>
+      </p>
+      <ul>
+        <li><span class="en"><strong>Silent CAD mistakes:</strong> inverted coordinates, floating metal sheets, or shorted probes that waste 15+ minutes of solver time before anyone notices.</span><span class="zh"><strong>模型画错没拦住：</strong>坐标正负号写反、金属片悬空或馈针短路，进 HFSS 白算十几分钟看结果异常才发现。</span></li>
+        <li><span class="en"><strong>Throwaway rebuilds:</strong> changing one dimension rewrites and recreates the entire model, discarding HFSS's solved variations and history.</span><span class="zh"><strong>改尺寸就推倒重画：</strong>每改一个参数都删了重来，之前算好的 variation 缓存全丢，没法复用也没法回溯。</span></li>
+        <li><span class="en"><strong>Long-run amnesia:</strong> once chat context compacts after an hour, the agent forgets earlier sweeps and loops back into ruled-out dead ends.</span><span class="zh"><strong>长任务失忆：</strong>连续优化超过一两个小时，上下文一压缩，AI 容易反复回到早就否决过的参数区间。</span></li>
+        <li><span class="en"><strong>Constraint drift:</strong> optimizing S11 while quietly exceeding board outlines, minimum trace widths, or port normalization rules.</span><span class="zh"><strong>越界当最优：</strong>为了压低 S11 悄悄把外形扩超，或者开了端口重归一化，把不可行解报成“达标”。</span></li>
+        <li><span class="en"><strong>Black-box execution:</strong> the engineer cannot see the 3D geometry or curves in real time without interrupting the remote AEDT desktop.</span><span class="zh"><strong>过程不透明：</strong>脚本在终端黑盒里跑，工程师想看一眼模型就得去抢远程 HFSS 桌面窗口。</span></li>
+      </ul>
+      <div class="callout">
+        <strong><span class="en">Core engineering principle</span><span class="zh">核心思路</span></strong>
+        <span class="en">Reliable AI-assisted EM design depends on both model reasoning and disciplined tooling: offline geometry checks before solving, persistent file-backed memory across hours, explicit hard constraints, and isolated Design history for human review.</span>
+        <span class="zh">要让 AI 稳定完成复杂电磁设计，除了大模型本身的推理能力，关键在于平台提供四项基础保障：求解前先看懂模型、跨小时记得住规律、严格守住物理约束、完整留存全部历史模型供工程师核查。</span>
+      </div>
+    </section>
+
+    <!-- CH 02 -->
+    <section class="chapter" id="ch-arch">
+      <div class="chapter-kicker">CHAPTER 02</div>
+      <h2><span class="en">Four-layer decoupled architecture</span><span class="zh">四层解耦架构</span></h2>
+      <p>
+        <span class="en">HFSS-AI separates human/agent interaction and task memory from the Windows AEDT compute workstation. Task state stays lightweight locally (laptop or WSL), while full-wave FEM solves execute on a multi-core AEDT server over SSH tunnel — or locally on a single machine when AEDT is installed on the same host.</span>
+        <span class="zh">HFSS-AI 把“人机交互与任务记忆”和“Windows AEDT 重算力求解”解耦拆开。控制端与任务数据留在本地（笔记本或 WSL），重算力全波求解跑在多核仿真工作站上通过 SSH 隧道通信；单机装有 AEDT 时也可直接切为本地 Worker。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/arch-workflow-en.png" data-src-en="img/arch-workflow-en.png" data-src-zh="img/arch-workflow-zh.png" alt="HFSS-AI four-layer architecture and seven-step loop">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Left: four-layer separation from UI/CLI down to pluggable device packs. Right: the disciplined seven-step engineering loop.</span>
+          <span class="zh">左：从交互入口到器件工程包的四层解耦架构；右：七步自主研发闭环。</span>
+        </figcaption>
+      </figure>
+
+      <div class="code-block">
+        <div class="code-head"><span>Repository layout (internal platform)</span><span>tree</span></div>
+        <pre><code>server.py            # Local web server + /agent task/AI API + /api proxy
+hfss.py              # Unified CLI for external agents and engineers
+agent/               # store.py · prompt.py (brief) · backends.py · report.py
+ui/                  # Zero-dependency Web Console (3D, SVG plots, cards)
+tasks/&lt;task_name&gt;/   # task.json · forms · exp · selfcheck · notes.md
+remote/              # Synced to AEDT host via `python hfss.py deploy`
+  worker.py          # Project-agnostic PyAEDT gRPC service + job engine
+  core.py            # Setup, sweep, S-param/pattern extraction, contracts
+  actions/           # Cross-project actions (run_case, sweep, optimize...)
+  projects/&lt;device&gt;/ # project.json + designs/&lt;Name&gt;.py + device actions/</code></pre>
+      </div>
+
+      <ul>
+        <li><span class="en"><strong>Project-agnostic resident worker:</strong> adding a new antenna means adding a folder under <code>remote/projects/</code> and running <code>python hfss.py deploy</code> — no worker rewrite or restart.</span><span class="zh"><strong>项目无关的常驻 Worker：</strong>换新器件只需在 <code>remote/projects/</code> 新建工程目录并执行 <code>python hfss.py deploy</code> 增量同步和热重载，无需修改或重启 <code>worker.py</code>。</span></li>
+        <li><span class="en"><strong>Isolated from your personal AEDT projects:</strong> the worker uses its own gRPC port (e.g. <code>50060</code>) and dedicated working <code>.aedt</code> path, never colliding with your open GUI designs.</span><span class="zh"><strong>与个人工程物理隔离：</strong>Worker 运行在独立 gRPC 端口与专用工作目录 <code>.aedt</code> 上，不干扰工程师日常打开的参考工程。</span></li>
+        <li><span class="en"><strong>Four action scopes:</strong> scripts live in <code>core</code> (cross-project), <code>project</code> (device physics adapters), <code>task</code> (single-task experiments), or <code>scratch</code> (one-off checks, unregistered).</span><span class="zh"><strong>脚本四级作用域：</strong>按 <code>core</code>（跨项目通用）→ <code>project</code>（器件物理适配）→ <code>task</code>（单任务专用）→ <code>scratch</code>（一次性诊断，不入库）分层管理。</span></li>
+      </ul>
+    </section>
+
+    <!-- CH 03 -->
+    <section class="chapter" id="ch-safeguards">
+      <div class="chapter-kicker">CHAPTER 03</div>
+      <h2><span class="en">Four core safeguards in the kernel</span><span class="zh">内核里的四项防错硬机制</span></h2>
+      <p>
+        <span class="en">These checks are enforced in code rather than left to prompt instructions:</span>
+        <span class="zh">以下四项机制由平台代码强制执行，不依赖大模型“自觉记住”：</span>
+      </p>
+
+      <h3><span class="en">1. Single-source parametric files (<code>designs/&lt;Name&gt;.py</code>)</span><span class="zh">1. 单文件双模式（<code>designs/&lt;Name&gt;.py</code>）</span></h3>
+      <p>
+        <span class="en">Every geometry coordinate is written as a symbolic expression referencing design variables or prior part bounds (such as <code>Ridge0.z0</code>). Before starting AEDT, the dry-run engine evaluates the file in milliseconds to output part coordinates, Web 3D primitives, a physical contact graph, probe DC continuity checks, and explicit <code>EXPECT</code> assertions. During actual modeling, the same expressions compile straight into native HFSS design variables.</span>
+        <span class="zh">每个候选拓扑对应一个独立脚本，所有坐标一律写作符号表达式（支持引用变量或前置零件边界如 <code>Ridge0.z0</code>）。不启动 AEDT 时，干跑引擎毫秒级算出零件精确坐标、网页 3D 图元、物理接触关系图、探针直流通路（检查是否悬空或短路）以及 <code>EXPECT</code> 断言；送进 HFSS 时，同一套表达式直接编译成 HFSS 原生变量表达式。</span>
+      </p>
+
+      <h3><span class="en">2. Structural hashing &amp; non-destructive isolation (<code>&lt;Name&gt;_&lt;rev&gt;</code>)</span><span class="zh">2. 结构指纹与版本隔离（<code>&lt;Name&gt;_&lt;rev&gt;</code>）</span></h3>
+      <p>
+        <span class="en">The platform hashes the modeling code into a short revision tag <code>&lt;rev&gt;</code>. Updating dimensions keeps the hash unchanged, modifies HFSS variables in place, and reuses cached variations. Changing the topology changes the hash and creates a new HFSS Design in the same <code>.aedt</code> file, leaving every earlier topology untouched.</span>
+        <span class="zh">系统对建模代码计算结构指纹 <code>&lt;rev&gt;</code>。仅调尺寸时指纹不变，直接在原 Design 里改变量并自动复用已算缓存；一旦改了结构拓扑，指纹更新并派生新 HFSS Design，旧 Design 和历史仿真解原封不动保留。</span>
+      </p>
+
+      <h3><span class="en">3. Mandatory pre-solve gate (<code>look</code> + <code>selfcheck</code>)</span><span class="zh">3. 求解前硬门禁（<code>look</code> + <code>selfcheck</code>）</span></h3>
+      <p>
+        <span class="en">Whenever a new structural hash appears, <code>run_case</code>, <code>sweep</code>, and <code>optimize</code> block execution until the agent runs <code>look</code>, inspects the generated <code>_look.png</code> drawing, and submits a written <code>selfcheck</code> verifying the geometry against user requirements. Dimension sweeps on an already checked topology proceed normally.</span>
+        <span class="zh">凡是出现新结构指纹，在 AI 跑完 <code>look</code>、看过 <code>_look.png</code> 零件图并提交书面 <code>selfcheck</code> 之前，<code>run_case</code>、<code>sweep</code> 和 <code>optimize</code> 均会被系统拦截；已经核对过的结构只调尺寸则不再拦截。</span>
+      </p>
+
+      <h3><span class="en">4. Explicit metric contracts &amp; feasibility separation</span><span class="zh">4. 显式口径与可行解隔离</span></h3>
+      <p>
+        <span class="en">Every metric declares its frequency band, cut plane, angular window, and normalization rule. Parameter bounds and engineering limits (tagged with <code>source=user|ai|project</code>) form hard constraints. Rankings strictly separate <code>best_feasible</code> from <code>best_theoretical</code>, and raw S-parameter/pattern files are archived with SHA-256 hashes.</span>
+        <span class="zh">每项指标显式声明频段、切面、角度范围与归一化规则；参数上下限和用户/AI 登记的物理限制自动构成硬约束。排行榜把约束内最佳与越界理论最佳严格分开，原始曲线按 SHA-256 校验存盘。</span>
+      </p>
+    </section>
+
+    <!-- CH 04 -->
+    <section class="chapter" id="ch-loop">
+      <div class="chapter-kicker">CHAPTER 04</div>
+      <h2><span class="en">Seven-step loop &amp; core CLI commands</span><span class="zh">七步工程闭环与常用 CLI 命令</span></h2>
+      <p>
+        <span class="en">All HFSS-AI operations — whether invoked by an external coding agent or the built-in console backend — share one compact CLI interface:</span>
+        <span class="zh">无论是外部 Agent 还是网页内置后端，所有仿真与管理操作都统一收口到精简的 <code>hfss.py</code> 命令集：</span>
+      </p>
+
+      <div class="code-block">
+        <div class="code-head"><span>Core hfss.py workflow</span><span>sh</span></div>
+        <pre><code># 1. Restore full engineering context (targets, constraints, form trends, notes)
+python hfss.py brief
+python hfss.py exp show
+
+# 2. Register a new topology form &amp; experiment hypothesis
+python hfss.py form add "43.8 deg Forward-Swept V LPDA" --define "geo=LPDA_SweptV13" --use
+python hfss.py exp new "Unfold first dipole inside 90mm width" --hyp "Sweeping arms 43.8 deg restores 59.3 mm arm length"
+
+# 3. Sync parametric designs/*.py to the AEDT worker (hot reload)
+python hfss.py deploy
+
+# 4. Offline dry-run &amp; mandatory self-check before solving
+python hfss.py look geo=LPDA_SweptV13
+python hfss.py selfcheck "13-element swept-V, 89.5x104.5mm FR4, coax port + end shorting via verified" geo=LPDA_SweptV13
+
+# 5. Parametric solve, 1D sweep, or resumable batch study
+python hfss.py run run_case geo=LPDA_SweptV13 label=f14_init
+python hfss.py sweep d_via 2.0,3.5,5.0 geo=LPDA_SweptV13
+python hfss.py study run recipe.json
+
+# 6. Compare runs, inspect far-field metrics, close experiment &amp; export report
+python hfss.py show id1 id2 --plot
+python hfss.py pattern analyze &lt;result_id&gt; --metric SLL
+python hfss.py exp close --summary "61/61 points pass 1.0-4.2 GHz, worst S11 = -10.01 dB"
+python hfss.py report</code></pre>
+      </div>
+    </section>
+
+    <!-- CH 05 -->
+    <section class="chapter" id="ch-console">
+      <div class="chapter-kicker">CHAPTER 05</div>
+      <h2><span class="en">Web Console &amp; human-in-the-loop review</span><span class="zh">网页控制台与人机协同</span></h2>
+      <p>
+        <span class="en">During multi-hour optimization runs, engineers can inspect live progress directly in the browser without logging into the simulation server:</span>
+        <span class="zh">在 AI 连续数小时建模和优化期间，工程师无需登录仿真服务器，打开浏览器控制台即可实时查看全部进展：</span>
+      </p>
+      <ul>
+        <li><span class="en"><strong>Interactive 3D + HFSS renders:</strong> inspect parametric primitives locally (updates instantly when variables change) or switch to off-screen isometric/top/front/right renders exported from HFSS.</span><span class="zh"><strong>交互 3D 与 HFSS 实景视图：</strong>本地旋转缩放参数化 3D 预览（改参数秒级刷新），也可一键切换查看 HFSS 离屏导出的等轴/正/俯/右四视角实景图。</span></li>
+        <li><span class="en"><strong>Per-topology Design cards:</strong> filter 3D models, overlaid S-parameter runs, constraints, and single-variable sensitivity tables by candidate topology.</span><span class="zh"><strong>设计对象卡片：</strong>按候选结构筛选查看 3D 模型、历次曲线叠加、约束条件与单变量敏感度趋势表，支持跨拓扑最佳曲线叠图比对。</span></li>
+        <li><span class="en"><strong>Manual runs sync to AI context:</strong> clicking Solve in the browser logs the run directly into the task timeline so the agent sees your result on its next turn.</span><span class="zh"><strong>手动操作同步写进任务：</strong>在网页上手动改参点按钮试算，结果会自动写入当前任务对话，AI 下一轮立刻感知并承接优化。</span></li>
+      </ul>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/designs.png" alt="Design Object Center in HFSS-AI">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Design Object view for F22 (Ku-band machinable stepped-ridge transition, −16.77 dB worst S11 across 48 runs), showing 3D primitives, overlaid S11/S21, constraints, and parameter sensitivity rankings.</span>
+          <span class="zh">设计对象页实景（Ku 波段 F22 可加工单件阶梯脊，48 条算例，最差 S11 = −16.77 dB）：集中呈现 3D 模型、曲线叠加、约束与参数敏感度排序。</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- CH 06 -->
+    <section class="chapter" id="ch-drivers">
+      <div class="chapter-kicker">CHAPTER 06</div>
+      <h2><span class="en">Four ways to drive the platform</span><span class="zh">四种驱动方式与适用场景</span></h2>
+      <p>
+        <span class="en">Task state and solver execution live beneath the interface layer, so teams can choose whichever driver fits the job and switch mid-project with zero data loss:</span>
+        <span class="zh">任务状态与求解执行都沉淀在平台底层，上层可以根据项目复杂度和个人习惯任选驱动方式，同一项目中途切换也完全同步：</span>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="en">Driver Mode</span><span class="zh">驱动方式</span></th>
+              <th><span class="en">How It Connects</span><span class="zh">接入机制</span></th>
+              <th><span class="en">Strengths</span><span class="zh">主要优势</span></th>
+              <th><span class="en">Best Fit</span><span class="zh">适用场景</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="en">1. External AI IDE / Agent</span><span class="zh">1. 外部 AI IDE / Agent</span></strong></td>
+              <td><span class="en">Antigravity, Claude Code, Codex, etc. edit <code>designs/*.py</code> and call <code>hfss.py</code></span><span class="zh">Antigravity、Claude Code 等直接读写设计文件并调 <code>hfss.py</code></span></td>
+              <td class="col-hi"><span class="en">Strongest multimodal vision &amp; synthesis: reads PDFs, inspects renders, runs local ABCD/de-embedding scripts, writes reports</span><span class="zh">复杂建模与物理分析最强：能看论文图、审模型图、跑本地去嵌综合并直接输出技术报告</span></td>
+              <td><span class="en">From-scratch complex arrays, novel topologies, multi-hour runs</span><span class="zh">从 0 到 1 的复杂新结构、文献复现、长程攻坚</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">2. Built-in Web Chat</span><span class="zh">2. 网页内嵌对话</span></strong></td>
+              <td><span class="en">Browser sidebar backed by DeepSeek Harness ACP, Claude Code CLI, or APIs / Ollama</span><span class="zh">浏览器右侧直接对话，后台接 ACP 持久会话、CLI 或兼容 API</span></td>
+              <td><span class="en">Zero terminal friction; rotate 3D models while chatting; swap models without losing task history</span><span class="zh">零命令行门槛，边转 3D 边调参；随时换模型不影响任务记录</span></td>
+              <td><span class="en">Routine tuning on established templates, GUI-first RF engineers</span><span class="zh">成熟工程模板日常调参、快速指标复核</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">3. Harness Plugin</span><span class="zh">3. Harness 宿主插件</span></strong></td>
+              <td><span class="en"><code>dsh-plugin</code> embeds HFSS-AI inside DeepSeek Harness Web with structured tools</span><span class="zh">通过 <code>dsh-plugin</code> 嵌进 DSH 侧栏，走 <code>hfss_context / hfss_cli</code></span></td>
+              <td><span class="en">Clean structured tool args (no shell quoting bugs), bounded logs, centralized team audit trail</span><span class="zh">自动处理路径编码与有界日志，避免 Shell 引号转义问题，权限留痕统一</span></td>
+              <td><span class="en">Team-wide managed Agent platforms &amp; scheduled batch studies</span><span class="zh">团队统一 Agent 底座、批量研究编排</span></td>
+            </tr>
+            <tr>
+              <td><strong><span class="en">4. Manual + AI Hybrid</span><span class="zh">4. 人工可视化混跑</span></strong></td>
+              <td><span class="en">Click parameters / Run in Web UI or run CLI sweeps directly</span><span class="zh">随时在网页改参数点按钮求解，或在终端手动跑扫参</span></td>
+              <td><span class="en">Zero lock-in; test physical intuition instantly and hand results straight back to the AI</span><span class="zh">随时接管验证物理直觉，结果自动写回任务时间线，AI 下一轮无缝承接</span></td>
+              <td><span class="en">Boundary sanity checks, live design reviews</span><span class="zh">关键边界把关、方案评审现场演示</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout pass">
+        <strong><span class="en">Recommended workflow for complex antennas</span><span class="zh">复杂项目的常用协同模式</span></strong>
+        <span class="en">Both flagship case studies in Chapter 07 ran in an "AI IDE drives the multi-hour optimization + Engineer monitors 3D models and curves live in the Web Console" setup. The engineer only stepped in at key business pivots (such as adding the 6.2 kg mass/cost constraint on the L-band array).</span>
+        <span class="zh">第 07 章的两个复杂项目，都采用了“Antigravity 驱动数小时自主建模与优化 + 工程师随时在 HFSS-AI 网页端查看 3D 模型、曲线趋势与设计卡片”的协同方式——高频迭代交给 AI，遇到重量/成本约束等关键决策时人再介入拍板。</span>
+      </div>
+    </section>
+
+    <!-- CH 07 -->
+    <section class="chapter" id="ch-cases">
+      <div class="chapter-kicker">CHAPTER 07</div>
+      <h2><span class="en">Two multi-hour flagship case studies</span><span class="zh">两大长程复杂项目复盘</span></h2>
+      <p>
+        <span class="en">Across these two builds combined, HFSS-AI logged <strong>13.09 hours</strong> of continuous design runtime, <strong>141 completed remote HFSS jobs</strong>, and <strong>24 isolated parametric Designs</strong> — including a <strong>6.04-hour unattended autonomous run</strong> and <strong>15.4-minute</strong> single full-wave solves with zero disconnects or overwritten models.</span>
+        <span class="zh">这两个项目合计连续运行 <strong>13.09 小时</strong>、完成 <strong>141 次远端 HFSS 全波作业</strong>、在工程中完整留存 <strong>24 个独立参数化 Design</strong>，其中最长单次无人值守连续运行 <strong>6.04 小时</strong>，单次 64 单元整阵全波求解耗时 <strong>15.4 分钟</strong>，全程零断连、零覆写。</span>
+      </p>
+
+      <h3><span class="en">Case A · L-Band 8×8 LHCP Satellite Terminal Array (6.62 h, 2 generations)</span><span class="zh">项目一 · L 波段 8×8 圆极化卫星终端阵列（6.62 小时，两代演进）</span></h3>
+      <p>
+        <span class="en">After Generation 1 (single-layer 6 mm RT/duroid 5880, 4.40 h) validated the dual-sequential-rotation architecture but exceeded weight and panel cost targets, the customer requested a ≤ 6.2 kg low-cost build inspired by stamped aluminum patches. In 2.22 h, the agent built and verified <strong>Plan B</strong>: 64 stamped 1.0 mm aluminum parasitic patches on central M4 grounding studs, a 6.5 mm air gap, a 1.0 mm domestic F4BM220 proximity-coupled sequential-rotation feed network, and a rear IEC 61169-16 50 Ω Type-N air coaxial port. By extracting HFSS <code>Zin(f)</code>, de-embedding the feed line, and running ABCD synthesis before each scaling step, the full 64-element coax-fed array passed every spec on its first full-wave solve.</span>
+        <span class="zh">第一代单层 6 mm RT5880 方案（耗时 4.40 小时）验证了双级顺序旋转架构，但重量与板材成本超标。客户追加 ≤ 6.2 kg 减重和冲压铝片降本要求后，仅用 2.22 小时即完成<strong>方案 B</strong>的四阶段重构：64 块 1.0 mm 冲压铝片中心 M4 螺柱锁地 + 6.5 mm 空气层 + 1.0 mm 国产薄板近场耦合双级顺序旋转馈网 + 背面标准 N 型空气同轴。每扩展一级均结合 HFSS 复阻抗提取去嵌与 ABCD 综合再回写模型，最终含 N 型同轴的 64 单元整阵一次全波仿真全指标通过。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lband-evolution-en.png" data-src-en="img/lband-evolution-en.png" data-src-zh="img/lband-evolution-zh.png" alt="L-band 8x8 four-stage scaling">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lband-perf-en.png" data-src-en="img/lband-perf-en.png" data-src-zh="img/lband-perf-zh.png" alt="L-band 8x8 full-wave simulation results">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+      </figure>
+
+      <h3><span class="en">Case B · 1–4 GHz Ultra-Compact PCB LPDA (6.47 h, 14 topologies F1–F14)</span><span class="zh">项目二 · 1–4 GHz 极小型化 PCB 对数周期天线（6.47 小时，14 轮拓扑）</span></h3>
+      <p>
+        <span class="en">Fitting a 1.0 GHz half-wave dipole (~59.3 mm arm on 1.6 mm FR4) inside a strict 90 × 105 mm trapezoid compresses perpendicular arms by &gt;27%. Over a 6.04-hour unattended loop, the agent evaluated 13 conventional vertical miniaturization designs (<code>F1–F13</code>: L-bends, T-hats, C-hooks, high-Z λ/4 meander stubs, 16 via offsets) and proved a −8.90 dB seesaw ceiling between 1.0 GHz resonance and the 1.4 GHz transition mismatch. Abandoning local bends, <code>F14</code> swept all 13 dipole pairs forward by 43.83° in a strict self-similar V geometry (<code>89.5 × 104.5 mm</code>), unfolding the first dipole to 59.33 mm straight length and passing 61/61 points from 1.00 to 4.20 GHz (worst S11 = −10.01 dB). When the client later asked for proof that vertical layouts could not meet spec, all 13 earlier HFSS Designs were still intact in the project and were batch-exported into a limit-analysis report in under 30 minutes.</span>
+        <span class="zh">在 1.6 mm FR4 上，1.0 GHz 半波偶极子单臂需约 59.3 mm，而 90 × 105 mm 梯形外廓将传统垂直振子压缩至 43 mm 以内。在 6.04 小时无人值守探索中，AI 依次构建了 F1–F13 共 13 种传统垂直小型化结构（L 折弯、T 帽、C 折钩、高阻 λ/4 弯折短截线及 16 组过孔位置），清楚锁定了 −8.90 dB 的物理跷跷板极限。第 14 轮放弃局部折弯，改用全直臂 43.83° 前掠 V 形严格自相似构型，在 89.5 × 104.5 mm 内将首振子自然展开至 59.33 mm，实现 1.00–4.20 GHz 61/61 频点全部 ≤ −10.01 dB。客户随后询问“传统垂直结构为何无法达标”，因 F1–F13 的 13 个真实 HFSS Design 与曲线原样留存，半小时内即批量导图交付了完整的极限分析报告。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lpda-topologies-en.png" data-src-en="img/lpda-topologies-en.png" data-src-zh="img/lpda-topologies-zh.png" alt="LPDA F1-F14 topology grid">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lpda-eval.png" alt="LPDA F14 full-band simulation performance">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+      </figure>
+    </section>
+
+    <!-- CH 08 -->
+    <section class="chapter" id="ch-compare">
+      <div class="chapter-kicker">CHAPTER 08</div>
+      <h2><span class="en">When to use PyAEDT, MCP, or HFSS-AI</span><span class="zh">PyAEDT、MCP 与 HFSS-AI 的能力边界</span></h2>
+      <ul>
+        <li><span class="en"><strong>Use raw PyAEDT directly</strong> when writing a one-off custom physics script, a research solver hook, or lower-level actions inside a platform like HFSS-AI.</span><span class="zh"><strong>直接使用原生 PyAEDT：</strong>适合编写高度定制的底层物理脚本、一次性科研算法验证，或作为平台底层驱动实现。</span></li>
+        <li><span class="en"><strong>Use a thin MCP server</strong> for short, stateless read queries — or as an outer adapter exposing 8–10 high-level HFSS-AI commands rather than 100 atomic CAD primitives.</span><span class="zh"><strong>使用轻量 MCP：</strong>适合低频、短耗时、单步查询类工具，或作为 HFSS-AI 最外层的薄协议适配器（只暴露少量高内聚命令，而不把底层画图 API 逐个暴露）。</span></li>
+        <li><span class="en"><strong>Use HFSS-AI</strong> when an antenna or RF component must progress from specs to a reviewable deliverable across hours of iteration, multiple candidate topologies, strict physical limits, and human sign-off.</span><span class="zh"><strong>使用 HFSS-AI：</strong>适合从真实指标出发、历时数小时至数天、跨越多轮拓扑迭代、严守尺寸工艺限制并需要留痕供人复查的完整电磁设计项目。</span></li>
+      </ul>
+    </section>
+
+    <!-- CH 09 -->
+    <section class="chapter" id="ch-status">
+      <div class="chapter-kicker">CHAPTER 09</div>
+      <h2><span class="en">Current status &amp; trial request</span><span class="zh">当前进度与试用申请</span></h2>
+      <p>
+        <span class="en"><strong>Working reliably today:</strong> single-device and multi-stage array modeling, offline <code>look</code> + <code>selfcheck</code> gates, non-destructive Design versioning, 6-hour resumable optimization, explicit far-field &amp; S-parameter contracts, and multi-backend AI drivers.</span>
+        <span class="zh"><strong>目前已经稳定跑通：</strong>单器件到大型多级阵列的建模与全波求解、离线 <code>look</code> + <code>selfcheck</code> 核验门禁、按拓扑隔离的 Design 版本管理、6 小时级断点续跑、显式远场与 S 参数口径，以及多 AI 入口接入。</span>
+      </p>
+      <p>
+        <span class="en"><strong>In active development:</strong> higher-level planar PCB geometry primitives, automated tolerance/yield sweeps, reverse-parsing existing complex <code>.aedt</code> assemblies, multi-worker parallel task scheduling, and external deployment packaging.</span>
+        <span class="zh"><strong>正在继续完善：</strong>更丰富的平面 PCB 几何原语、自动化公差扫描流程、已有复杂 <code>.aedt</code> 工程的逆向解析、多 Worker 并行调度，以及面向外部部署的安装打包。</span>
+      </p>
+
+      <div class="callout">
+        <strong><span class="en">Submit an antenna requirement for a free trial</span><span class="zh">提交真实天线需求，申请免费试用</span></strong>
+        <span class="en">Email your frequency band, RF specs, physical constraints, and any reference papers to <a href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%20Trial%5D%20Antenna%20Request"><strong>woodybuendia@gmail.com</strong></a> (limited to <strong>1 free trial per person</strong> — please use a university/company email or include a GitHub/Google Scholar/ORCID/LinkedIn link). Copy the ready-made email template on the <a href="index.html#trial"><strong>Overview Trial section →</strong></a>.</span>
+        <span class="zh">欢迎将频段、技术指标、约束与参考资料发送至 <a href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%20%E8%AF%95%E7%94%A8%5D%20%E5%A4%A9%E7%BA%BF%E4%BB%BF%E7%9C%9F%E7%94%B3%E8%AF%B7"><strong>woodybuendia@gmail.com</strong></a>（<strong>每人限免费试用 1 次</strong>，请尽量使用高校/单位邮箱或在正文中附 GitHub / Google Scholar / ORCID / LinkedIn 链接）。可前往 <a href="index.html#trial"><strong>首页试用申请区直接复制邮件模板 →</strong></a>。</span>
+      </div>
+    </section>
+  </article>
+
+  <!-- RIGHT STICKY TOC -->
+  <aside class="guide-toc" aria-label="On this page">
+    <p class="toc-title"><span class="en">On this page</span><span class="zh">本页目录</span></p>
+    <ul class="toc-list">
+      <li><a href="#ch-why" class="active"><span class="en">01 · Why HFSS-AI</span><span class="zh">01 · 为什么做</span></a></li>
+      <li><a href="#ch-arch"><span class="en">02 · Architecture</span><span class="zh">02 · 四层架构</span></a></li>
+      <li><a href="#ch-safeguards"><span class="en">03 · Safeguards</span><span class="zh">03 · 防错机制</span></a></li>
+      <li><a href="#ch-loop"><span class="en">04 · Seven-Step Loop</span><span class="zh">04 · 七步闭环</span></a></li>
+      <li><a href="#ch-console"><span class="en">05 · Web Console</span><span class="zh">05 · 网页控制台</span></a></li>
+      <li><a href="#ch-drivers"><span class="en">06 · Driving Modes</span><span class="zh">06 · 驱动方式</span></a></li>
+      <li><a href="#ch-cases"><span class="en">07 · Case Studies</span><span class="zh">07 · 项目复盘</span></a></li>
+      <li><a href="#ch-compare"><span class="en">08 · PyAEDT vs. MCP</span><span class="zh">08 · 方案对比</span></a></li>
+      <li><a href="#ch-status"><span class="en">09 · Status &amp; Trial</span><span class="zh">09 · 进度与试用</span></a></li>
+    </ul>
+
+    <div class="toc-progress">
+      <div class="toc-bar-track"><div id="toc-bar-fill" class="toc-bar-fill"></div></div>
+      <div id="toc-pct" class="toc-pct">0%</div>
+    </div>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="padding-top:0">
+      <span>© 2026 WoodyBuendia · <a href="index.html" style="color:#cbd5e1;text-decoration:none">woodybuendia.site</a></span>
+      <span><a href="index.html#trial" style="color:#38bdf8;text-decoration:none"><span class="en">Request a Trial →</span><span class="zh">申请免费试用 →</span></a></span>
+    </div>
+  </div>
+</footer>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+  <div class="lightbox-inner">
+    <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt=""></div>
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+</div>
+
+<button id="back-top" class="back-top" type="button" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

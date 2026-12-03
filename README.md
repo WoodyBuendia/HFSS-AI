@@ -32,17 +32,17 @@ Handing raw PyAEDT scripts or a thin MCP server to an LLM does not solve that fr
 
 HFSS-AI splits the workflow into four decoupled layers:
 
-1. **Interfaces (`ui/` + `hfss.py`)** — A zero-dependency Web Console (live interactive 3D preview, S-parameter & pattern overlays, per-topology design cards, run history, notes) alongside a unified CLI (`hfss.py`) for external agents.
-2. **Task & Memory Plane (`server.py` + `agent/`)** — Every design job lives in a structured task directory (`task.json`, topology forms, experiment logs, self-checks, constraints, notes). A single `brief` command reconstructs full engineering context after any session restart or context compaction.
-3. **Resident Solver Worker (`remote/worker.py`)** — Runs on the AEDT workstation (over an SSH tunnel or locally), maintaining a persistent PyAEDT gRPC session on an isolated port and working `.aedt` file so it never touches the engineer's own desktop projects. Supports async jobs, resumable batch studies, and incremental hot reload (`deploy`).
-4. **Device Packs (`remote/projects/<device>/`)** — Adding a new antenna or waveguide device means adding a folder (`project.json`, parametric `designs/*.py`, optional physics adapters), without modifying the worker or UI.
+1. **Interfaces (Web Console & Unified CLI)** — A lightweight Web Console (live interactive 3D preview, S-parameter & pattern overlays, per-topology design cards, run history, notes) alongside a unified CLI for external agents.
+2. **Task & Memory Plane (Persistent State Engine)** — Every design job keeps structured disk-backed records (topologies, experiment hypotheses, self-checks, hard constraints, notes). A single context-recovery step reconstructs full engineering state after any session restart or context compaction.
+3. **Resident Solver Worker (Remote or Local)** — Runs on the AEDT workstation (over an SSH tunnel or locally), maintaining a persistent PyAEDT gRPC session on an isolated port and working `.aedt` file so it never touches the engineer's own desktop projects. Supports async jobs, resumable batch studies, and incremental hot reload.
+4. **Device Packs (Pluggable Project Modules)** — Adding a new antenna or waveguide device means adding a self-contained project pack (band, metrics, hard constraints, symbolic parametric models, and optional physics adapters), without modifying the worker or UI.
 
 ### Four Built-In Safeguards
 
-- **Single-source parametric designs (`designs/<Name>.py`).** Each candidate topology is a standalone Python file using symbolic expressions. Without opening AEDT, the platform dry-runs the file in milliseconds to compute exact bounding coordinates, Web 3D primitives, a part-to-part contact graph, probe DC paths, and `EXPECT` assertions. When submitted to HFSS, the exact same expressions compile into native HFSS design variables.
-- **Structural hashing & non-destructive design isolation (`<Name>_<rev>`).** Changing a dimension updates HFSS variables in place and automatically reuses cached variations. Changing the geometry code increments the structural hash `<rev>` and forks a brand-new HFSS Design inside the `.aedt` file — every earlier topology and its full-wave data remain untouched for audit or rollback.
-- **Mandatory pre-solve gate (`look` + `selfcheck`).** Before any new topology can be solved or swept, the agent must run `look` (generating a coordinate/contact report and annotated 3-view `_look.png`) and commit a written `selfcheck` verifying the model against user requirements. Unchecked topologies are blocked at the worker boundary.
-- **Explicit metric contracts & feasibility separation.** Cuts, frequency bands, normalization rules, and hard constraints (`user`, `ai`, `project`) are stored declaratively. The leaderboard strictly separates `best_feasible` from `best_theoretical`, and raw curve artifacts are archived with SHA-256 hashes.
+- **Single-source parametric designs.** Each candidate topology is a standalone Python file using symbolic expressions. Without opening AEDT, the platform dry-runs the file in milliseconds to compute exact bounding coordinates, Web 3D primitives, a part-to-part contact graph, probe DC paths, and geometric assertions. When submitted to HFSS, the exact same expressions compile into native HFSS design variables.
+- **Structural hashing & non-destructive design isolation.** Changing a dimension updates HFSS variables in place and automatically reuses cached variations. Changing the geometry code increments the structural revision hash and forks a brand-new HFSS Design inside the `.aedt` file — every earlier topology and its full-wave data remain untouched for audit or rollback.
+- **Mandatory pre-solve geometry gate.** Before any new topology can be solved or swept, the agent must run an offline dry-run (generating a coordinate/contact report and annotated 3-view drawing) and commit a written self-check verifying the model against user requirements. Unchecked topologies are blocked at the worker boundary.
+- **Explicit metric contracts & feasibility separation.** Cuts, frequency bands, normalization rules, and hard constraints (tagged by user, project, or AI origin) are stored declaratively. The leaderboard strictly separates best feasible solutions from out-of-bounds theoretical optima, and raw curve artifacts are archived with SHA-256 hashes.
 
 ---
 
@@ -62,9 +62,9 @@ Because state, models, and simulation results live in the task plane and worker,
 
 | Mode | How It Works | Best For |
 | --- | --- | --- |
-| **External AI IDE / Coding Agents** | Agents such as Antigravity, Claude Code, Codex, or DeepSeek Harness edit `designs/*.py`, read reference PDFs, and drive remote solves via `hfss.py`. | Complex from-scratch designs (arrays, novel topologies), analytical synthesis + full-wave loops, multi-hour optimization. |
-| **Built-In Web Console Chat** | Chat directly inside the browser; `server.py` manages persistent DeepSeek Harness (ACP), Claude Code CLI, or Anthropic/OpenAI-compatible API sessions (incl. local Ollama). | Day-to-day tuning on existing templates, quick verification, engineers who prefer a GUI over a terminal. |
-| **Harness / Sidebar Plugin** | Embed HFSS-AI inside DeepSeek Harness Web via `dsh-plugin` with structured tools (`hfss_context`, `hfss_task`, `hfss_cli`). | Managed team workflows, bounded logging, structured tool execution without shell escaping issues. |
+| **External AI IDE / Coding Agents** | Agents such as Antigravity, Claude Code, Codex, or DeepSeek Harness edit parametric modeling scripts, read reference PDFs, and drive remote solves via the unified CLI. | Complex from-scratch designs (arrays, novel topologies), analytical synthesis + full-wave loops, multi-hour optimization. |
+| **Built-In Web Console Chat** | Chat directly inside the browser; the local backend manages persistent DeepSeek Harness (ACP), Claude Code CLI, or Anthropic/OpenAI-compatible API sessions (incl. local Ollama). | Day-to-day tuning on existing templates, quick verification, engineers who prefer a GUI over a terminal. |
+| **Harness / Sidebar Plugin** | Embed HFSS-AI inside DeepSeek Harness Web as a sidebar plugin with structured tools for state inspection and solver execution. | Managed team workflows, bounded logging, structured tool execution without shell escaping issues. |
 | **Human-in-the-Loop Manual Runs** | Adjust parameters or trigger sweeps directly in the Web UI; results are automatically written back into the task timeline for the AI to see on its next turn. | Sanity checks, manual boundary probes, live engineering reviews. |
 
 ---
@@ -110,7 +110,7 @@ Every result below was produced inside ANSYS AEDT through HFSS-AI using unrenorm
 | Project | Outcome | Notes |
 | --- | --- | --- |
 | **Ku-band Coax-to-WR-62 Transition (15–17 GHz)** | **Delivered** · Worst `S11 = −16.77 dB` (`VSWR ≤ 1.34`, `S21 ≥ −0.09 dB`) | Improved by `4.2 dB` over baseline (`−12.53 dB`) using a single-piece machinable stepped ridge; passed ±0.05 mm single-var and ±0.02 mm combined tolerance checks. |
-| **Dual-Pol Folded-Waveguide Slot Array (16.8 GHz)** | **In progress** · Peak `SLL = −19.75 dB` vs. `−25 dB` target | Pattern extraction, explicit SLL definitions, and batch studies are working reliably; the remaining `5.25 dB` gap requires structural changes. |
+| **Dual-Pol Folded-Waveguide Slot Array (16.5–17.2 GHz)** | **Delivered** · Full-band worst `SLL = −19.49 dB` (`−21.07 dB` @ `16.8 GHz` vs. `−18 dB` spec) | 16-column 32-port full dual-pol array verified in HFSS: all 16 H-pol ports active `VSWR ≤ 1.99`, peak gain `28.73–29.30 dBi`, XPD `46.0–51.8 dB`, V-pol coexistence `SLL ≤ −18.43 dB`, H/V isolation `−26.7 to −37.3 dB`. |
 
 <p align="center">
   <img src="docs/img/ku-sparams-en.png" width="48%" alt="Ku-band transition S-parameters">
@@ -125,11 +125,11 @@ These sit at different layers of the stack: **PyAEDT** is the solver SDK (which 
 
 | Dimension | Raw PyAEDT Scripts | Generic HFSS MCP Server | HFSS-AI |
 | --- | --- | --- | --- |
-| **Modeling workflow** | Imperative scripts; agents tend to rewrite and rebuild from scratch | Dozens of atomic CAD tool calls; drawing a 64-element array fragments context and blows up tokens | Single declarative parametric file (`designs/<Name>.py`) deployed once; drives dry-run, Web 3D, and HFSS |
-| **Pre-solve verification** | None — bugs surface after meshing or solving | Passes bad coordinates straight into AEDT | Offline `look` (coords, contacts, DC path, `_look.png`) + mandatory `selfcheck` gate |
-| **Long-horizon runs (3–6 h)** | Blocking terminal; lost on disconnect or compaction | 15-min solves trigger RPC/stdio timeouts; no persistent engineering memory | Resident async worker, resumable studies, variation cache, disk-backed `form` / `exp` / `notes` / `brief` |
-| **Multi-topology tracking** | Manual folder copies; easy to overwrite prior runs | Flat tool responses with no versioned design history | One topology = one isolated `<Name>_<rev>` HFSS Design with per-form sensitivity tables |
-| **Constraints & auditability** | Ad-hoc scripts; metric definitions drift | Raw numbers without feasibility filtering | Explicit metric contracts, sourced hard constraints, `best_feasible` isolation, SHA-256 artifacts |
+| **Modeling workflow** | Imperative scripts; agents tend to rewrite and rebuild from scratch | Dozens of atomic CAD tool calls; drawing a 64-element array fragments context and blows up tokens | Single declarative parametric file synced once; drives dry-run, Web 3D, and HFSS |
+| **Pre-solve verification** | None — bugs surface after meshing or solving | Passes bad coordinates straight into AEDT | Offline dry-run (coords, contacts, DC path, 3-view drawing) + mandatory self-check gate |
+| **Long-horizon runs (3–6 h)** | Blocking terminal; lost on disconnect or compaction | 15-min solves trigger RPC/stdio timeouts; no persistent engineering memory | Resident async worker, resumable studies, variation cache, disk-backed engineering memory |
+| **Multi-topology tracking** | Manual folder copies; easy to overwrite prior runs | Flat tool responses with no versioned design history | One topology = one hash-isolated HFSS Design with per-form sensitivity tables |
+| **Constraints & auditability** | Ad-hoc scripts; metric definitions drift | Raw numbers without feasibility filtering | Explicit metric contracts, sourced hard constraints, feasible-best isolation, SHA-256 artifacts |
 | **Human collaboration** | Black-box script; must grab remote AEDT GUI to inspect | Text-only chat window | Shared Web Console with live 3D, curve overlays, and bidirectional manual/AI run logs |
 
 ---
@@ -138,7 +138,7 @@ These sit at different layers of the stack: **PyAEDT** is the solver SDK (which 
 
 **Working well**
 - End-to-end single-device and multi-stage array workflows (modeling, port/mesh setup, full-wave solving, far-field extraction, reporting)
-- Offline dry-run verification (`look` + `selfcheck`) and non-destructive per-topology HFSS Design isolation
+- Offline dry-run geometry verification & self-check gate, plus non-destructive per-topology HFSS Design isolation
 - Multi-hour autonomous optimization (`6+` hours continuous) with persistent task state and resumable batch studies
 - Multi-backend AI support (Antigravity / Claude Code / Codex / DeepSeek Harness ACP / APIs / local Ollama)
 

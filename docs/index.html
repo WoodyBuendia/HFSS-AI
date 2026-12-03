@@ -275,29 +275,29 @@
             <div class="layer-row">
               <span class="layer-idx">L1</span>
               <div>
-                <strong><span class="en">Interfaces · Web Console &amp; CLI</span><span class="zh">人机入口层 · Web 控制台与 hfss.py</span></strong>
+                <strong><span class="en">Interfaces · Web Console &amp; Unified CLI</span><span class="zh">人机入口层 · Web 控制台与统一命令行</span></strong>
                 <span><span class="en">Live 3D preview, curve overlays, per-topology cards, and a unified CLI for Antigravity, Claude Code, Codex, or DeepSeek Harness.</span><span class="zh">浏览器实时看 3D 与曲线对比；外部 Agent（Antigravity、Claude Code、DeepSeek Harness 等）通过统一命令行接入。</span></span>
               </div>
             </div>
             <div class="layer-row">
               <span class="layer-idx">L2</span>
               <div>
-                <strong><span class="en">Task &amp; Memory Plane · server.py + agent/</span><span class="zh">本地任务与记忆层 · server.py + agent/</span></strong>
-                <span><span class="en">Disk-backed task state (<code>form</code>, <code>exp</code>, <code>notes</code>, <code>selfcheck</code>), hard constraints, feasibility ranking, and one-command <code>brief</code> context recovery.</span><span class="zh">结构形式、实验假设、自检记录与笔记全部落盘，对话压缩后一条 <code>brief</code> 即可恢复完整现场。</span></span>
+                <strong><span class="en">Task &amp; Memory Plane · Persistent State Engine</span><span class="zh">本地任务与记忆层 · 持久化状态引擎</span></strong>
+                <span><span class="en">Disk-backed task state (topologies, experiments, notes, self-checks), hard constraints, feasibility ranking, and one-step context recovery.</span><span class="zh">结构形式、实验假设、自检记录与笔记全部落盘，对话压缩或重启后可一键恢复完整现场。</span></span>
               </div>
             </div>
             <div class="layer-row">
               <span class="layer-idx">L3</span>
               <div>
-                <strong><span class="en">Resident Solver Worker · worker.py</span><span class="zh">远端常驻执行层 · worker.py</span></strong>
+                <strong><span class="en">Resident Solver Worker · Remote / Local</span><span class="zh">远端常驻执行层 · 独立求解节点</span></strong>
                 <span><span class="en">Runs on the AEDT workstation over SSH tunnel or locally on an isolated port &amp; working <code>.aedt</code>, supporting async jobs, resumable studies, and hot reload.</span><span class="zh">通过 SSH 隧道或本机直连驱动独立端口和专用工作 <code>.aedt</code>，不碰个人工程，支持异步排队、断点续跑和增量热重载。</span></span>
               </div>
             </div>
             <div class="layer-row">
               <span class="layer-idx">L4</span>
               <div>
-                <strong><span class="en">Device Packs · remote/projects/&lt;device&gt;/</span><span class="zh">器件工程数据包 · remote/projects/</span></strong>
-                <span><span class="en">Adding a new antenna or waveguide only requires adding a folder (<code>project.json</code> + parametric <code>designs/*.py</code>), without changing the worker or UI.</span><span class="zh">换新器件只需新增一个工程目录（声明频段、指标口径、约束与建模脚本），无需改写 Worker 或网页。</span></span>
+                <strong><span class="en">Device Packs · Pluggable Project Modules</span><span class="zh">器件工程数据包 · 可插拔模块</span></strong>
+                <span><span class="en">Adding a new antenna or waveguide only requires adding a self-contained project pack (band, metrics, constraints, and parametric geometry), without changing the worker or UI.</span><span class="zh">换新器件只需新增一个独立工程配置包（声明频段、指标口径、约束与参数化建模脚本），无需改动求解节点或网页。</span></span>
               </div>
             </div>
           </div>
@@ -321,24 +321,24 @@
 
       <div class="grid-3">
         <div class="mech-card">
-          <span class="mech-tag">01 · LOOK &amp; SELFCHECK</span>
+          <span class="mech-tag">01 · PRE-SOLVE GATE</span>
           <h3><span class="en">Offline pre-solve geometry gate</span><span class="zh">求解前离线审图门禁</span></h3>
-          <p><span class="en"><code>look</code> evaluates symbolic geometry without starting AEDT — printing coordinates, part contacts, probe DC paths, and <code>_look.png</code>. New structures are blocked until <code>selfcheck</code> is recorded.</span><span class="zh">不启 AEDT 即可毫秒级跑出零件坐标、接触关系、探针直流通路和 <code>_look.png</code> 三视图；新结构未写 <code>selfcheck</code> 禁止求解。</span></p>
+          <p><span class="en">Symbolic geometry is dry-run without starting AEDT — printing coordinates, part contacts, probe DC paths, and annotated 3-view drawings. New structures are blocked until a written self-check is recorded.</span><span class="zh">不启 AEDT 即可毫秒级跑出零件坐标、接触关系、探针直流通路和标注三视图；新结构未提交书面自检禁止进入求解。</span></p>
         </div>
         <div class="mech-card">
           <span class="mech-tag">02 · PARAMETRIC</span>
           <h3><span class="en">Single-source symbolic CAD</span><span class="zh">单文件参数化建模</span></h3>
-          <p><span class="en">Each topology is a standalone <code>designs/&lt;Name&gt;.py</code> using symbolic expressions. The same file drives dry-run previews, Web 3D primitives, and native HFSS design variables.</span><span class="zh">每个拓扑对应独立 <code>designs/&lt;Name&gt;.py</code>，尺寸全部写作符号表达式，同一份代码驱动离线预览、网页 3D 与 HFSS 原生变量。</span></p>
+          <p><span class="en">Each candidate topology is a standalone parametric script using symbolic expressions. The same source drives dry-run previews, Web 3D primitives, and native HFSS design variables.</span><span class="zh">每个候选拓扑对应独立的参数化脚本，尺寸全部写作符号表达式，同一份定义驱动离线预览、网页 3D 与 HFSS 原生变量。</span></p>
         </div>
         <div class="mech-card">
           <span class="mech-tag">03 · ISOLATION</span>
           <h3><span class="en">Structural hashing &amp; caching</span><span class="zh">结构指纹与版本隔离</span></h3>
-          <p><span class="en">Dimension edits update variables in place and reuse cached variations. Topology edits bump <code>&lt;rev&gt;</code> and fork a new HFSS Design so prior models and curves are never overwritten.</span><span class="zh">调尺寸只改变量并自动复用已算缓存；改拓扑自动递增指纹 <code>&lt;rev&gt;</code> 派生新 Design，历史模型与曲线原样保留。</span></p>
+          <p><span class="en">Dimension edits update variables in place and reuse cached variations. Topology edits bump the structural revision hash and fork a new HFSS Design so prior models and curves are never overwritten.</span><span class="zh">调尺寸只改变量并自动复用已算缓存；改拓扑自动递增结构指纹并派生新 Design，历史模型与曲线原样保留。</span></p>
         </div>
         <div class="mech-card">
           <span class="mech-tag">04 · MEMORY</span>
           <h3><span class="en">Disk-backed multi-hour memory</span><span class="zh">长程外存记忆体系</span></h3>
-          <p><span class="en">Topology forms (<code>form</code>), hypotheses &amp; conclusions (<code>exp</code>), ruled-out zones, and sensitivity trends live in files and reload cleanly via <code>brief</code> across 6+ hour runs.</span><span class="zh">结构形式、实验假设与结论、已否决禁区和单变量趋势表全部落盘，支持 6 小时以上连续探索不丢上下文。</span></p>
+          <p><span class="en">Topology forms, hypotheses &amp; conclusions, ruled-out zones, and sensitivity trends live in structured disk records and reload cleanly across 6+ hour runs.</span><span class="zh">结构形式、实验假设与结论、已否决禁区和单变量趋势表全部落盘，支持 6 小时以上连续探索不丢上下文。</span></p>
         </div>
         <div class="mech-card">
           <span class="mech-tag">05 · CONTRACTS</span>
@@ -354,7 +354,7 @@
 
       <figure class="fig-card" style="margin-top:28px">
         <div class="fig-stage">
-          <img src="img/arch-workflow-en.png" data-src-en="img/arch-workflow-en.png" data-src-zh="img/arch-workflow-zh.png" alt="Four-layer platform architecture and seven-step engineering loop">
+          <img src="img/arch-workflow-en.png?v=2" data-src-en="img/arch-workflow-en.png?v=2" data-src-zh="img/arch-workflow-zh.png?v=2" alt="Four-layer platform architecture and seven-step engineering loop">
           <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
         </div>
         <figcaption class="fig-cap">
@@ -511,14 +511,14 @@
         <article class="case-block" style="margin:0">
           <div class="case-head">
             <div>
-              <h3 style="font-size:18px"><span class="en">Case 04 · Dual-Pol Folded-Waveguide Slot Array</span><span class="zh">案例四 · 双极化折叠波导缝隙阵</span></h3>
-              <p class="case-sub"><span class="en">16.8 GHz · Target −25 dB sidelobe, currently −19.75 dB. Pattern extraction, explicit SLL definitions, and batch studies are working; the remaining 5.25 dB requires further structural optimization.</span><span class="zh">16.8 GHz · 副瓣目标 −25 dB，当前 −19.75 dB。方向图提取、显式副瓣口径与批量 Study 已跑通，剩余 5.25 dB 差距正结合结构调整持续优化。</span></p>
+              <h3 style="font-size:18px"><span class="en">Case 04 · Dual-Pol Folded-Waveguide Slot Array</span><span class="zh">案例四 · 双线极化折叠波导缝隙阵</span></h3>
+              <p class="case-sub"><span class="en">16.5–17.2 GHz · Full 16-column 32-port dual-pol array passed full-wave verification: H-pol XZ worst SLL −19.49 dB (center −21.07 dB vs. −18 dB spec), active VSWR ≤ 1.99, peak gain 28.73–29.30 dBi, XPD 46.0–51.8 dB, V-pol coexistence SLL ≤ −18.43 dB.</span><span class="zh">16.5–17.2 GHz · 16 列 32 端口完整双线极化整阵全波验证通过：水平极化 XZ 面全带最差副瓣 −19.49 dB（16.8 GHz 处 −21.07 dB，全带优于 −18 dB 指标），全 16 端口有源 VSWR ≤ 1.99，增益 28.73–29.30 dBi，交叉极化鉴别度 46.0–51.8 dB，垂直极化共存最差副瓣 −18.43 dB。</span></p>
             </div>
-            <span class="badge wip"><span class="en">IN PROGRESS</span><span class="zh">优化中</span></span>
+            <span class="badge pass"><span class="en">ALL SPECS PASSED</span><span class="zh">全指标达标</span></span>
           </div>
           <figure class="fig-card">
             <div class="fig-stage">
-              <img src="img/folded-pattern-en.png" data-src-en="img/folded-pattern-en.png" data-src-zh="img/folded-pattern-zh.png" alt="Folded waveguide slot array normalized pattern">
+              <img src="img/folded-pattern-en.png?v=2" data-src-en="img/folded-pattern-en.png?v=2" data-src-zh="img/folded-pattern-zh.png?v=2" alt="Dual-pol 16-column folded-waveguide slot array XZ elevation pattern">
               <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
             </div>
           </figure>
@@ -588,7 +588,7 @@
       <div class="grid-4">
         <div class="driver-card">
           <h4><span class="en">1. External AI IDE / Agent</span><span class="zh">1. 外部 AI IDE / Agent</span></h4>
-          <p><span class="en">Antigravity, Claude Code, Codex, etc. edit <code>designs/*.py</code>, read PDFs, run analytical synthesis, and drive HFSS via <code>hfss.py</code>.</span><span class="zh">Antigravity、Claude Code 等直接读写建模脚本、查阅论文、结合解析综合并通过 <code>hfss.py</code> 驱动远端求解，最适合复杂新结构。</span></p>
+          <p><span class="en">Antigravity, Claude Code, Codex, etc. edit parametric models, read PDFs, run analytical synthesis, and drive HFSS via the unified CLI.</span><span class="zh">Antigravity、Claude Code 等直接读写参数化建模脚本、查阅论文、结合解析综合并通过统一命令行驱动远端求解，最适合复杂新结构。</span></p>
         </div>
         <div class="driver-card">
           <h4><span class="en">2. Built-in Web Chat</span><span class="zh">2. 网页内嵌对话</span></h4>
@@ -596,7 +596,7 @@
         </div>
         <div class="driver-card">
           <h4><span class="en">3. Harness Sidebar Plugin</span><span class="zh">3. Harness 宿主插件</span></h4>
-          <p><span class="en">Embed HFSS-AI in DeepSeek Harness Web via <code>dsh-plugin</code> using structured tools (<code>hfss_context</code>, <code>hfss_cli</code>).</span><span class="zh">通过 <code>dsh-plugin</code> 嵌入 DeepSeek Harness 网页侧栏，以结构化工具读取状态和触发仿真，日志规整可审计。</span></p>
+          <p><span class="en">Embed HFSS-AI in DeepSeek Harness Web as a sidebar plugin using structured tools for state inspection and solver execution.</span><span class="zh">通过侧栏插件嵌入 DeepSeek Harness 网页端，以结构化工具读取状态和触发仿真，日志规整可审计。</span></p>
         </div>
         <div class="driver-card">
           <h4><span class="en">4. Manual + AI Hybrid</span><span class="zh">4. 网页手动混跑</span></h4>
@@ -634,25 +634,25 @@
               <td><strong><span class="en">Modeling</span><span class="zh">建模方式</span></strong></td>
               <td><span class="en">Imperative scripts; agents rewrite and rebuild from scratch on edits</span><span class="zh">容易写成一次性硬编码脚本，改尺寸就删模型重画</span></td>
               <td><span class="en">Dozens of atomic CAD calls; a 64-element array fragments context and burns tokens</span><span class="zh">把画方块/端口拆成上百次 tool call，画大型阵列极易断链</span></td>
-              <td class="col-hi"><span class="en">One symbolic <code>designs/*.py</code> deployed once drives dry-run, Web 3D, and HFSS variables</span><span class="zh">单文件符号参数化 <code>designs/*.py</code> 一次 <code>deploy</code>，驱动干跑、网页 3D 与 HFSS</span></td>
+              <td class="col-hi"><span class="en">Single symbolic parametric file synced once drives dry-run, Web 3D, and HFSS variables</span><span class="zh">单文件符号参数化建模一次热同步，同时驱动干跑、网页 3D 与 HFSS 原生变量</span></td>
             </tr>
             <tr>
               <td><strong><span class="en">Pre-solve check</span><span class="zh">求解前核验</span></strong></td>
               <td><span class="en">None — bad coords fail inside HFSS or waste solver time</span><span class="zh">无预检，坐标出错往往等进 HFSS 报错或算完才发现</span></td>
               <td><span class="en">Forwards broken arguments directly to AEDT</span><span class="zh">缺少领域检查，错误参数直接透传给求解器</span></td>
-              <td class="col-hi"><span class="en">Offline <code>look</code> (coords, contacts, DC path, <code>_look.png</code>) + mandatory <code>selfcheck</code> gate</span><span class="zh">不启 AEDT 先 <code>look</code> 查坐标/接触/通路出图，未写 <code>selfcheck</code> 拒绝求解</span></td>
+              <td class="col-hi"><span class="en">Offline dry-run (coords, contacts, DC path, 3-view drawing) + mandatory self-check gate</span><span class="zh">不启 AEDT 先离线核对坐标/接触/通路并出三视图，未提交自检拒绝求解</span></td>
             </tr>
             <tr>
               <td><strong><span class="en">3–6 h runs</span><span class="zh">长程稳定性</span></strong></td>
               <td><span class="en">Blocking shell; drops on disconnect or context compaction</span><span class="zh">终端阻塞，断连丢现场，长对话压缩后容易失忆</span></td>
               <td><span class="en">15-min solves hit RPC/stdio timeouts; no persistent design memory</span><span class="zh">单次 15 分钟求解易触发 RPC 超时，无跨轮工程记忆</span></td>
-              <td class="col-hi"><span class="en">Resident async worker, resumable studies, variation cache, disk-backed <code>form/exp/brief</code></span><span class="zh">远端常驻异步 Worker、Study 续跑、缓存复用、<code>form/exp/brief</code> 外存记忆</span></td>
+              <td class="col-hi"><span class="en">Resident async worker, resumable studies, variation cache, disk-backed task memory</span><span class="zh">远端常驻异步节点、批量研究续跑、缓存复用、落盘结构化工程记忆</span></td>
             </tr>
             <tr>
               <td><strong><span class="en">Multi-topology</span><span class="zh">多方案留存</span></strong></td>
               <td><span class="en">Manual folder copies; easy to overwrite prior runs</span><span class="zh">手工拷贝文件夹，容易误覆盖历史方案</span></td>
               <td><span class="en">Flat tool responses without versioned design history</span><span class="zh">缺少版本隔离和参数趋势汇总</span></td>
-              <td class="col-hi"><span class="en">One topology = one isolated <code>&lt;Name&gt;_&lt;rev&gt;</code> Design; all history stays audit-ready</span><span class="zh">一拓扑一独立 <code>&lt;Name&gt;_&lt;rev&gt;</code> Design，历史模型与曲线原样可查</span></td>
+              <td class="col-hi"><span class="en">One topology = one hash-isolated HFSS Design; all history stays audit-ready</span><span class="zh">一拓扑一独立指纹隔离 Design，历史模型与曲线原样可查</span></td>
             </tr>
             <tr>
               <td><strong><span class="en">Collaboration</span><span class="zh">人机协作</span></strong></td>
@@ -784,7 +784,7 @@
         </div>
         <div class="faq-item">
           <h3><span class="en">Which AI models and clients are supported?</span><span class="zh">支持接入哪些 AI 模型和客户端？</span></h3>
-          <p><span class="en">Task state lives on disk, decoupled from the LLM. It supports external coding agents via <code>hfss.py</code> (Antigravity, Claude Code, Codex, DeepSeek Harness) as well as built-in Web Console backends (DeepSeek Harness ACP, Claude Code CLI, Anthropic/OpenAI-compatible APIs, local Ollama).</span><span class="zh">任务状态与大模型解耦。既支持通过 <code>hfss.py</code> 接入 Antigravity、Claude Code、Codex、DeepSeek Harness，也支持在网页端使用 ACP 持久会话、Anthropic / OpenAI 兼容 API 或本地 Ollama。</span></p>
+          <p><span class="en">Task state lives on disk, decoupled from the LLM. It supports external coding agents via a unified CLI (Antigravity, Claude Code, Codex, DeepSeek Harness) as well as built-in Web Console backends (DeepSeek Harness ACP, Claude Code CLI, Anthropic/OpenAI-compatible APIs, local Ollama).</span><span class="zh">任务状态与大模型解耦。既支持通过统一命令行接入 Antigravity、Claude Code、Codex、DeepSeek Harness，也支持在网页端使用 ACP 持久会话、Anthropic / OpenAI 兼容 API 或本地 Ollama。</span></p>
         </div>
         <div class="faq-item">
           <h3><span class="en">Is the source code publicly released?</span><span class="zh">目前是否开源或提供安装包？</span></h3>
@@ -837,8 +837,8 @@
           <span class="zh">阅读完整 9 章平台技术手册</span>
         </h2>
         <p>
-          <span class="en">Read the full breakdown of the four-layer stack, <code>hfss.py</code> commands, four driving modes, multi-hour antenna optimization traces, and development roadmap.</span>
-          <span class="zh">按章节查看四层架构、<code>hfss.py</code> 常用命令、四种驱动方式对比、两大复杂项目的完整优化复盘与当前开发路线。</span>
+          <span class="en">Read the full breakdown of the four-layer stack, the seven-step engineering loop, four driving modes, multi-hour antenna optimization traces, and development roadmap.</span>
+          <span class="zh">按章节查看四层架构、七步工程闭环、四种驱动方式对比、两大复杂项目的完整优化复盘与当前开发路线。</span>
         </p>
         <div class="btn-row">
           <a class="btn btn-light" href="guide.html">
@@ -878,7 +878,7 @@
           <li><a href="guide.html#ch-why"><span class="en">01 · Design Motivation</span><span class="zh">01 · 为什么做这个平台</span></a></li>
           <li><a href="guide.html#ch-arch"><span class="en">02 · Four-Layer Stack</span><span class="zh">02 · 四层解耦架构</span></a></li>
           <li><a href="guide.html#ch-safeguards"><span class="en">03 · Core Safeguards</span><span class="zh">03 · 四项核心防错机制</span></a></li>
-          <li><a href="guide.html#ch-loop"><span class="en">04 · Seven-Step Loop</span><span class="zh">04 · 七步闭环与命令</span></a></li>
+          <li><a href="guide.html#ch-loop"><span class="en">04 · Seven-Step Loop</span><span class="zh">04 · 七步工程闭环</span></a></li>
         </ul>
       </div>
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Platform Guide · HFSS-AI</title>
-<meta name="description" content="Nine-chapter engineering guide for HFSS-AI: architecture, offline geometry checks, CLI loop, driving modes, full-wave antenna case studies, and trial application.">
+<meta name="description" content="Nine-chapter engineering guide for HFSS-AI: architecture, offline geometry checks, seven-step workflow, driving modes, full-wave antenna case studies, and trial application.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -86,7 +86,7 @@
     <div class="sidebar-part">
       <div class="sidebar-part-title"><span class="en">PART II · WORKFLOW</span><span class="zh">第二篇 · 流程与协同</span></div>
       <ul class="sidebar-links">
-        <li><a href="#ch-loop"><span class="num">04</span><span class="en">Seven-Step Loop &amp; CLI</span><span class="zh">七步闭环与常用命令</span></a></li>
+        <li><a href="#ch-loop"><span class="num">04</span><span class="en">Seven-Step Engineering Loop</span><span class="zh">七步工程闭环</span></a></li>
         <li><a href="#ch-console"><span class="num">05</span><span class="en">Web Console &amp; Review</span><span class="zh">网页控制台与协同</span></a></li>
         <li><a href="#ch-drivers"><span class="num">06</span><span class="en">Four Driving Modes</span><span class="zh">四种驱动方式对比</span></a></li>
       </ul>
@@ -120,7 +120,7 @@
     </h1>
     <p class="guide-intro">
       <span class="en">This handbook covers how the platform is architected, how each safeguard keeps full-wave HFSS runs reliable across hours of iteration, how engineers collaborate through the Web Console, and detailed post-mortems of two complex antenna builds.</span>
-      <span class="zh">本手册按章节介绍 HFSS-AI 的四层架构、建模防错机制、命令行闭环、四种驱动方式，并结合 L 波段 8×8 圆极化阵列和 1–4 GHz 小型化 PCB 对数周期天线两个复杂项目，复盘长程自主优化的全过程。</span>
+      <span class="zh">本手册按章节介绍 HFSS-AI 的四层架构、建模防错机制、七步工程闭环、四种驱动方式，并结合 L 波段 8×8 圆极化阵列和 1–4 GHz 小型化 PCB 对数周期天线两个复杂项目，复盘长程自主优化的全过程。</span>
     </p>
 
     <!-- CH 01 -->
@@ -160,7 +160,7 @@
 
       <figure class="fig-card">
         <div class="fig-stage">
-          <img src="img/arch-workflow-en.png" data-src-en="img/arch-workflow-en.png" data-src-zh="img/arch-workflow-zh.png" alt="HFSS-AI four-layer architecture and seven-step loop">
+          <img src="img/arch-workflow-en.png?v=2" data-src-en="img/arch-workflow-en.png?v=2" data-src-zh="img/arch-workflow-zh.png?v=2" alt="HFSS-AI four-layer architecture and seven-step loop">
           <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
         </div>
         <figcaption class="fig-cap">
@@ -169,24 +169,10 @@
         </figcaption>
       </figure>
 
-      <div class="code-block">
-        <div class="code-head"><span>Repository layout (internal platform)</span><span>tree</span></div>
-        <pre><code>server.py            # Local web server + /agent task/AI API + /api proxy
-hfss.py              # Unified CLI for external agents and engineers
-agent/               # store.py · prompt.py (brief) · backends.py · report.py
-ui/                  # Zero-dependency Web Console (3D, SVG plots, cards)
-tasks/&lt;task_name&gt;/   # task.json · forms · exp · selfcheck · notes.md
-remote/              # Synced to AEDT host via `python hfss.py deploy`
-  worker.py          # Project-agnostic PyAEDT gRPC service + job engine
-  core.py            # Setup, sweep, S-param/pattern extraction, contracts
-  actions/           # Cross-project actions (run_case, sweep, optimize...)
-  projects/&lt;device&gt;/ # project.json + designs/&lt;Name&gt;.py + device actions/</code></pre>
-      </div>
-
       <ul>
-        <li><span class="en"><strong>Project-agnostic resident worker:</strong> adding a new antenna means adding a folder under <code>remote/projects/</code> and running <code>python hfss.py deploy</code> — no worker rewrite or restart.</span><span class="zh"><strong>项目无关的常驻 Worker：</strong>换新器件只需在 <code>remote/projects/</code> 新建工程目录并执行 <code>python hfss.py deploy</code> 增量同步和热重载，无需修改或重启 <code>worker.py</code>。</span></li>
-        <li><span class="en"><strong>Isolated from your personal AEDT projects:</strong> the worker uses its own gRPC port (e.g. <code>50060</code>) and dedicated working <code>.aedt</code> path, never colliding with your open GUI designs.</span><span class="zh"><strong>与个人工程物理隔离：</strong>Worker 运行在独立 gRPC 端口与专用工作目录 <code>.aedt</code> 上，不干扰工程师日常打开的参考工程。</span></li>
-        <li><span class="en"><strong>Four action scopes:</strong> scripts live in <code>core</code> (cross-project), <code>project</code> (device physics adapters), <code>task</code> (single-task experiments), or <code>scratch</code> (one-off checks, unregistered).</span><span class="zh"><strong>脚本四级作用域：</strong>按 <code>core</code>（跨项目通用）→ <code>project</code>（器件物理适配）→ <code>task</code>（单任务专用）→ <code>scratch</code>（一次性诊断，不入库）分层管理。</span></li>
+        <li><span class="en"><strong>Project-agnostic resident worker:</strong> adding a new antenna or waveguide device only requires registering a self-contained device pack (band, metrics, constraints, and parametric geometry) and hot-reloading the solver node — no worker rewrite or restart.</span><span class="zh"><strong>项目无关的常驻执行节点：</strong>换新天线或波导器件只需新增一个独立工程数据包（声明频段、指标口径、硬约束与参数化建模脚本）并执行增量热重载，无需改动或重启求解服务。</span></li>
+        <li><span class="en"><strong>Isolated from your personal AEDT projects:</strong> the worker runs on its own dedicated gRPC port and isolated working <code>.aedt</code> directory, never colliding with your open GUI designs.</span><span class="zh"><strong>与个人工程物理隔离：</strong>求解节点运行在独立 gRPC 端口与专用工作目录 <code>.aedt</code> 上，不干扰工程师日常打开的参考工程。</span></li>
+        <li><span class="en"><strong>Layered script scopes:</strong> simulation logic is cleanly separated into cross-project core routines, device-specific physics adapters, single-task experiment helpers, and temporary diagnostic checks that do not pollute the main project.</span><span class="zh"><strong>分层作用域管理：</strong>跨项目通用求解流程、器件专属物理后处理、单任务实验逻辑与一次性临时诊断彼此隔离，互不污染。</span></li>
       </ul>
     </section>
 
@@ -199,68 +185,49 @@ remote/              # Synced to AEDT host via `python hfss.py deploy`
         <span class="zh">以下四项机制由平台代码强制执行，不依赖大模型“自觉记住”：</span>
       </p>
 
-      <h3><span class="en">1. Single-source parametric files (<code>designs/&lt;Name&gt;.py</code>)</span><span class="zh">1. 单文件双模式（<code>designs/&lt;Name&gt;.py</code>）</span></h3>
+      <h3><span class="en">1. Single-source symbolic parametric modeling</span><span class="zh">1. 单文件双模式参数化建模</span></h3>
       <p>
-        <span class="en">Every geometry coordinate is written as a symbolic expression referencing design variables or prior part bounds (such as <code>Ridge0.z0</code>). Before starting AEDT, the dry-run engine evaluates the file in milliseconds to output part coordinates, Web 3D primitives, a physical contact graph, probe DC continuity checks, and explicit <code>EXPECT</code> assertions. During actual modeling, the same expressions compile straight into native HFSS design variables.</span>
-        <span class="zh">每个候选拓扑对应一个独立脚本，所有坐标一律写作符号表达式（支持引用变量或前置零件边界如 <code>Ridge0.z0</code>）。不启动 AEDT 时，干跑引擎毫秒级算出零件精确坐标、网页 3D 图元、物理接触关系图、探针直流通路（检查是否悬空或短路）以及 <code>EXPECT</code> 断言；送进 HFSS 时，同一套表达式直接编译成 HFSS 原生变量表达式。</span>
+        <span class="en">Every candidate topology is defined in a standalone parametric script where all coordinates are written as symbolic expressions referencing design variables or prior part bounds. Before starting AEDT, the dry-run engine evaluates the geometry in milliseconds to output part coordinates, Web 3D primitives, a physical contact graph, probe DC continuity checks, and geometric assertions. During actual modeling, the exact same expressions compile straight into native HFSS design variables.</span>
+        <span class="zh">每个候选拓扑对应一个独立的参数化建模脚本，所有坐标一律写作符号表达式（支持引用设计变量或前置零件边界）。不启动 AEDT 时，干跑引擎毫秒级算出零件精确坐标、网页 3D 图元、物理接触关系图、探针直流通路（检查是否悬空或短路）以及几何断言；送进 HFSS 时，同一套表达式直接编译成 HFSS 原生变量表达式。</span>
       </p>
 
-      <h3><span class="en">2. Structural hashing &amp; non-destructive isolation (<code>&lt;Name&gt;_&lt;rev&gt;</code>)</span><span class="zh">2. 结构指纹与版本隔离（<code>&lt;Name&gt;_&lt;rev&gt;</code>）</span></h3>
+      <h3><span class="en">2. Structural hashing &amp; non-destructive isolation</span><span class="zh">2. 结构指纹与版本隔离</span></h3>
       <p>
-        <span class="en">The platform hashes the modeling code into a short revision tag <code>&lt;rev&gt;</code>. Updating dimensions keeps the hash unchanged, modifies HFSS variables in place, and reuses cached variations. Changing the topology changes the hash and creates a new HFSS Design in the same <code>.aedt</code> file, leaving every earlier topology untouched.</span>
-        <span class="zh">系统对建模代码计算结构指纹 <code>&lt;rev&gt;</code>。仅调尺寸时指纹不变，直接在原 Design 里改变量并自动复用已算缓存；一旦改了结构拓扑，指纹更新并派生新 HFSS Design，旧 Design 和历史仿真解原封不动保留。</span>
+        <span class="en">The platform hashes the modeling code into a short structural revision tag. Updating dimensions keeps the hash unchanged, modifies HFSS variables in place, and reuses cached variations. Changing the topology changes the hash and creates a new HFSS Design in the same <code>.aedt</code> file, leaving every earlier topology untouched.</span>
+        <span class="zh">系统对建模代码计算结构指纹。仅调尺寸时指纹不变，直接在原 Design 里改变量并自动复用已算缓存；一旦改了结构拓扑，指纹更新并派生新 HFSS Design，旧 Design 和历史仿真解原封不动保留。</span>
       </p>
 
-      <h3><span class="en">3. Mandatory pre-solve gate (<code>look</code> + <code>selfcheck</code>)</span><span class="zh">3. 求解前硬门禁（<code>look</code> + <code>selfcheck</code>）</span></h3>
+      <h3><span class="en">3. Mandatory pre-solve geometry gate</span><span class="zh">3. 求解前离线核验硬门禁</span></h3>
       <p>
-        <span class="en">Whenever a new structural hash appears, <code>run_case</code>, <code>sweep</code>, and <code>optimize</code> block execution until the agent runs <code>look</code>, inspects the generated <code>_look.png</code> drawing, and submits a written <code>selfcheck</code> verifying the geometry against user requirements. Dimension sweeps on an already checked topology proceed normally.</span>
-        <span class="zh">凡是出现新结构指纹，在 AI 跑完 <code>look</code>、看过 <code>_look.png</code> 零件图并提交书面 <code>selfcheck</code> 之前，<code>run_case</code>、<code>sweep</code> 和 <code>optimize</code> 均会被系统拦截；已经核对过的结构只调尺寸则不再拦截。</span>
+        <span class="en">Whenever a new structural hash appears, single solves, parameter sweeps, and optimization runs are blocked until the agent runs an offline dry-run, inspects the generated 3-view part drawing, and submits a written self-check verifying the geometry against user requirements. Dimension sweeps on an already checked topology proceed normally.</span>
+        <span class="zh">凡是出现新结构指纹，在 AI 完成离线干跑、查看生成的三视图零件图并提交书面自检之前，单次求解、参数扫描和优化任务均会被系统拦截；已经核对过的结构只调尺寸则不再拦截。</span>
       </p>
 
       <h3><span class="en">4. Explicit metric contracts &amp; feasibility separation</span><span class="zh">4. 显式口径与可行解隔离</span></h3>
       <p>
-        <span class="en">Every metric declares its frequency band, cut plane, angular window, and normalization rule. Parameter bounds and engineering limits (tagged with <code>source=user|ai|project</code>) form hard constraints. Rankings strictly separate <code>best_feasible</code> from <code>best_theoretical</code>, and raw S-parameter/pattern files are archived with SHA-256 hashes.</span>
-        <span class="zh">每项指标显式声明频段、切面、角度范围与归一化规则；参数上下限和用户/AI 登记的物理限制自动构成硬约束。排行榜把约束内最佳与越界理论最佳严格分开，原始曲线按 SHA-256 校验存盘。</span>
+        <span class="en">Every metric declares its frequency band, cut plane, angular window, and normalization rule. Parameter bounds and engineering limits (tagged by user, project, or AI origin) form hard constraints. Rankings strictly separate best feasible results from out-of-bounds theoretical optima, and raw S-parameter/pattern files are archived with SHA-256 hashes.</span>
+        <span class="zh">每项指标显式声明频段、切面、角度范围与归一化规则；参数上下限和用户、工程或 AI 登记的物理限制自动构成硬约束。排行榜把约束内最佳与越界理论最佳严格分开，原始曲线按 SHA-256 校验存盘。</span>
       </p>
     </section>
 
     <!-- CH 04 -->
     <section class="chapter" id="ch-loop">
       <div class="chapter-kicker">CHAPTER 04</div>
-      <h2><span class="en">Seven-step loop &amp; core CLI commands</span><span class="zh">七步工程闭环与常用 CLI 命令</span></h2>
+      <h2><span class="en">Seven-step engineering loop</span><span class="zh">七步工程闭环</span></h2>
       <p>
-        <span class="en">All HFSS-AI operations — whether invoked by an external coding agent or the built-in console backend — share one compact CLI interface:</span>
-        <span class="zh">无论是外部 Agent 还是网页内置后端，所有仿真与管理操作都统一收口到精简的 <code>hfss.py</code> 命令集：</span>
+        <span class="en">Whether driven by an external coding agent or the built-in Web Console backend, every design task follows the same seven-step engineering loop through a unified command interface:</span>
+        <span class="zh">无论是外部 Agent 还是网页内置后端，每个天线设计任务都通过统一指令接口按同一套七步闭环推进：</span>
       </p>
 
-      <div class="code-block">
-        <div class="code-head"><span>Core hfss.py workflow</span><span>sh</span></div>
-        <pre><code># 1. Restore full engineering context (targets, constraints, form trends, notes)
-python hfss.py brief
-python hfss.py exp show
-
-# 2. Register a new topology form &amp; experiment hypothesis
-python hfss.py form add "43.8 deg Forward-Swept V LPDA" --define "geo=LPDA_SweptV13" --use
-python hfss.py exp new "Unfold first dipole inside 90mm width" --hyp "Sweeping arms 43.8 deg restores 59.3 mm arm length"
-
-# 3. Sync parametric designs/*.py to the AEDT worker (hot reload)
-python hfss.py deploy
-
-# 4. Offline dry-run &amp; mandatory self-check before solving
-python hfss.py look geo=LPDA_SweptV13
-python hfss.py selfcheck "13-element swept-V, 89.5x104.5mm FR4, coax port + end shorting via verified" geo=LPDA_SweptV13
-
-# 5. Parametric solve, 1D sweep, or resumable batch study
-python hfss.py run run_case geo=LPDA_SweptV13 label=f14_init
-python hfss.py sweep d_via 2.0,3.5,5.0 geo=LPDA_SweptV13
-python hfss.py study run recipe.json
-
-# 6. Compare runs, inspect far-field metrics, close experiment &amp; export report
-python hfss.py show id1 id2 --plot
-python hfss.py pattern analyze &lt;result_id&gt; --metric SLL
-python hfss.py exp close --summary "61/61 points pass 1.0-4.2 GHz, worst S11 = -10.01 dB"
-python hfss.py report</code></pre>
-      </div>
+      <ol>
+        <li><span class="en"><strong>Restore engineering context:</strong> reload target specs, hard constraints, per-topology parameter trends, and prior design notes in one step so multi-hour runs never lose track after session restarts or context compaction.</span><span class="zh"><strong>恢复工程现场：</strong>一键加载目标指标、硬约束、各拓扑参数敏感度与历史设计笔记，跨数小时优化或重启会话不断片。</span></li>
+        <li><span class="en"><strong>Register topology &amp; hypothesis:</strong> log each new candidate structure and experiment hypothesis before running solves; previously ruled-out parameter regions are flagged automatically.</span><span class="zh"><strong>登记拓扑与实验假设：</strong>先登记候选结构与本轮优化假设，历史上已经否决的参数禁区自动拦截提示。</span></li>
+        <li><span class="en"><strong>Parametric modeling &amp; hot sync:</strong> author symbolic parametric geometry and incrementally sync changes to the resident AEDT solver node without restarting the session.</span><span class="zh"><strong>符号参数化建模与热同步：</strong>编写符号表达式三维模型，增量热重载至远端求解节点，无需重启 AEDT 会话。</span></li>
+        <li><span class="en"><strong>Offline dry-run &amp; mandatory self-check:</strong> evaluate coordinates, part contacts, probe DC continuity, and 3-view drawings offline, then commit a written self-check against requirements before the solver gate opens.</span><span class="zh"><strong>离线干跑与强制自检：</strong>不启动求解器即可输出坐标、接触关系、探针通断与三视图，逐条对照需求提交书面自检后才放行仿真。</span></li>
+        <li><span class="en"><strong>Full-wave solve, sweep &amp; batch study:</strong> execute single solves, 1D/multi-D parameter sweeps, or resumable batch studies; dimension updates modify HFSS variables in place and reuse cached variations.</span><span class="zh"><strong>全波求解、扫参与批量研究：</strong>执行单点仿真、参数扫描或可断点续跑的批量研究；仅改尺寸时原地更新 HFSS 变量并复用已算缓存。</span></li>
+        <li><span class="en"><strong>Physical diagnosis &amp; synthesis:</strong> overlay S-parameters, inspect de-embedded input impedance and far-field cuts (gain, axial ratio, sidelobe), and decide whether to refine dimensions or pivot to a new topology.</span><span class="zh"><strong>物理诊断与分析：</strong>叠加对比 S 参数、复核输入阻抗与方向图（增益、轴比、副瓣等），基于物理规律决定继续调参还是切换新拓扑。</span></li>
+        <li><span class="en"><strong>Archive &amp; deliver:</strong> close the experiment with a verified conclusion, update persistent engineering notes, and export reviewable <code>.aedt</code> designs, plots, and summary reports.</span><span class="zh"><strong>沉淀归档与交付：</strong>关闭实验并记录验证结论，更新持久化设计笔记，导出可复查的 <code>.aedt</code> 模型、仿真曲线与设计报告。</span></li>
+      </ol>
     </section>
 
     <!-- CH 05 -->
@@ -311,7 +278,7 @@ python hfss.py report</code></pre>
           <tbody>
             <tr>
               <td><strong><span class="en">1. External AI IDE / Agent</span><span class="zh">1. 外部 AI IDE / Agent</span></strong></td>
-              <td><span class="en">Antigravity, Claude Code, Codex, etc. edit <code>designs/*.py</code> and call <code>hfss.py</code></span><span class="zh">Antigravity、Claude Code 等直接读写设计文件并调 <code>hfss.py</code></span></td>
+              <td><span class="en">Antigravity, Claude Code, Codex, etc. edit parametric modeling scripts and drive solves via the unified CLI</span><span class="zh">Antigravity、Claude Code 等直接读写参数化建模脚本并通过统一命令行驱动求解</span></td>
               <td class="col-hi"><span class="en">Strongest multimodal vision &amp; synthesis: reads PDFs, inspects renders, runs local ABCD/de-embedding scripts, writes reports</span><span class="zh">复杂建模与物理分析最强：能看论文图、审模型图、跑本地去嵌综合并直接输出技术报告</span></td>
               <td><span class="en">From-scratch complex arrays, novel topologies, multi-hour runs</span><span class="zh">从 0 到 1 的复杂新结构、文献复现、长程攻坚</span></td>
             </tr>
@@ -323,7 +290,7 @@ python hfss.py report</code></pre>
             </tr>
             <tr>
               <td><strong><span class="en">3. Harness Plugin</span><span class="zh">3. Harness 宿主插件</span></strong></td>
-              <td><span class="en"><code>dsh-plugin</code> embeds HFSS-AI inside DeepSeek Harness Web with structured tools</span><span class="zh">通过 <code>dsh-plugin</code> 嵌进 DSH 侧栏，走 <code>hfss_context / hfss_cli</code></span></td>
+              <td><span class="en">Sidebar plugin embeds HFSS-AI inside DeepSeek Harness Web with structured state &amp; solver tools</span><span class="zh">通过侧栏插件嵌进 DeepSeek Harness 网页端，以结构化工具读写状态并触发仿真</span></td>
               <td><span class="en">Clean structured tool args (no shell quoting bugs), bounded logs, centralized team audit trail</span><span class="zh">自动处理路径编码与有界日志，避免 Shell 引号转义问题，权限留痕统一</span></td>
               <td><span class="en">Team-wide managed Agent platforms &amp; scheduled batch studies</span><span class="zh">团队统一 Agent 底座、批量研究编排</span></td>
             </tr>
@@ -410,8 +377,8 @@ python hfss.py report</code></pre>
       <div class="chapter-kicker">CHAPTER 09</div>
       <h2><span class="en">Current status &amp; trial request</span><span class="zh">当前进度与试用申请</span></h2>
       <p>
-        <span class="en"><strong>Working reliably today:</strong> single-device and multi-stage array modeling, offline <code>look</code> + <code>selfcheck</code> gates, non-destructive Design versioning, 6-hour resumable optimization, explicit far-field &amp; S-parameter contracts, and multi-backend AI drivers.</span>
-        <span class="zh"><strong>目前已经稳定跑通：</strong>单器件到大型多级阵列的建模与全波求解、离线 <code>look</code> + <code>selfcheck</code> 核验门禁、按拓扑隔离的 Design 版本管理、6 小时级断点续跑、显式远场与 S 参数口径，以及多 AI 入口接入。</span>
+        <span class="en"><strong>Working reliably today:</strong> single-device and multi-stage array modeling, offline geometry dry-run &amp; self-check gates, non-destructive Design versioning, 6-hour resumable optimization, explicit far-field &amp; S-parameter contracts, and multi-backend AI drivers.</span>
+        <span class="zh"><strong>目前已经稳定跑通：</strong>单器件到大型多级阵列的建模与全波求解、离线几何干跑与自检门禁、按拓扑隔离的 Design 版本管理、6 小时级断点续跑、显式远场与 S 参数口径，以及多 AI 入口接入。</span>
       </p>
       <p>
         <span class="en"><strong>In active development:</strong> higher-level planar PCB geometry primitives, automated tolerance/yield sweeps, reverse-parsing existing complex <code>.aedt</code> assemblies, multi-worker parallel task scheduling, and external deployment packaging.</span>

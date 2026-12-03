@@ -1084,6 +1084,68 @@ td.col-hi { font-weight: 600; color: var(--pass); }
   margin: 0;
 }
 
+/* ==================== AUTHOR'S NOTE ==================== */
+.author-note-band {
+  padding: 58px 0;
+}
+.author-note-card {
+  max-width: 840px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent);
+  border-radius: var(--radius-md);
+  padding: 34px 40px 28px;
+  box-shadow: var(--shadow-sm);
+}
+.author-note-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 16px;
+}
+.author-note-body {
+  margin: 0;
+}
+.author-note-body p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: var(--ink-2);
+}
+.author-note-body p:last-child {
+  margin-bottom: 0;
+}
+.author-note-closing {
+  margin-top: 16px !important;
+  font-weight: 650;
+  color: var(--ink) !important;
+  letter-spacing: 0.01em;
+}
+.author-note-foot {
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--faint);
+}
+@media (max-width: 680px) {
+  .author-note-band { padding: 44px 0; }
+  .author-note-card { padding: 24px 22px 20px; }
+  .author-note-body p { font-size: 15px; line-height: 1.85; }
+}
+
 /* ==================== RF NAVY CTA BANNER & FOOTER ==================== */
 .cta-section {
   padding: 56px 0 64px;

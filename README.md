@@ -4,9 +4,9 @@
 
 Status: **Active development (source not yet public).** Free single-case trials are open by email — see [Request a Trial](#request-a-trial) below.
 
-[中文](README.zh-CN.md) · [Project Site](https://woodybuendia.site/) · [Technical Guide](https://woodybuendia.site/guide.html) · [Request a Trial](#request-a-trial)
+[中文](README.zh-CN.md) · [Project Site](https://woodybuendia.site/) · [7-Case Casebook](https://woodybuendia.site/casebook.html) · [Technical Guide](https://woodybuendia.site/guide.html) · [Request a Trial](#request-a-trial)
 
-![L-band 8x8 stamped-aluminum circularly polarized array built and solved via HFSS-AI](docs/img/hero-array8x8.png)
+![Four 8x8 flagship phased and satcom arrays modeled and solved via HFSS-AI](docs/img/cb-cover-en.png)
 
 ---
 
@@ -69,53 +69,32 @@ Because state, models, and simulation results live in the task plane and worker,
 
 ---
 
-## Engineering Case Studies
+## Flagship Casebook V1.0 (7 Campaigns · 1–34 GHz)
 
-Every result below was produced inside ANSYS AEDT through HFSS-AI using unrenormalized ports (`renormalize=False`) and archived directly in `.aedt` projects.
+Over 15 days (Nov 21 – Dec 6, 2026), HFSS-AI completed **7 complex antenna and phased-array full-wave campaigns** across `1–34 GHz` (`50+` net active hours, `3,700+` autonomous tool calls, up to `128-port` finite arrays and `1.085M`-mesh assemblies) in ANSYS HFSS 2026 R1 (`renormalize=False`, with CST 2025 cross-solver checks).
 
-### 1. L-Band 8×8 LHCP Satellite Terminal Array (`1.525–1.6605 GHz`)
+Read the full illustrated breakdown at **[woodybuendia.site/casebook.html](https://woodybuendia.site/casebook.html)**. If you need the EN/ZH Casebook PDF, please email **[woodybuendia@gmail.com](mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20Request%20Flagship%20Casebook%20PDF)** to request a copy.
 
-- **Specs & constraints:** Single 50 Ω port, full-band `VSWR ≤ 1.50`, realized LHCP gain `> 21.0 dBic`, boresight `AR ≤ 1.20 dB`, `HPBW ≈ 11° × 11°`, `FBR > 40 dB`, outline `≤ 890 × 890 mm`, low profile, and a mid-project customer constraint pushing total mass `≤ 6.2 kg` with low-cost manufacturability.
-- **Process:** Completed across two full generations (`6.62 h` total runtime, `91` remote HFSS jobs, `10` preserved parametric Designs). After a single-layer 6 mm RT/duroid 5880 prototype proved too heavy and costly, the workflow pivoted to **Plan B**: 64 stamped 1.0 mm aluminum parasitic patches grounded via central M4 aluminum studs over a 6.5 mm air gap, proximity-coupled to a thin 1.0 mm domestic F4BM220 dual-level sequential-rotation feed network, fed from the rear by an IEC 61169-16 50 Ω Type-N air coaxial launcher. Combining HFSS `Zin(f)` extraction, transmission-line de-embedding, and ABCD feed synthesis, the final 64-element coax-fed array passed every spec on its first full-wave solve (`15.4 min` per solve).
-
-![L-band 8x8 four-stage model evolution](docs/img/lband-evolution-en.png)
-
-![L-band 8x8 full-wave performance](docs/img/lband-perf-en.png)
-
-| Metric | Target | Gen 1 (6 mm RT5880) | Final Plan B (Stamped Al + Type-N) | Status |
-| --- | --- | --- | --- | --- |
-| Outline / Thickness / Est. Mass | ≤ 890×890 mm, ≤ 6.2 kg | 950×950×7.0 mm (oversize) | **885 × 885 × 10.5 mm, ~5.7 kg** | Pass |
-| Full-band VSWR (50 Ω, unrenorm.) | ≤ 1.50 | 1.18–1.42 (1.67 at high edge) | **1.18 – 1.31** (`S11 ≤ −17.53 dB`) | Pass |
-| Realized LHCP Gain | > 21.0 dBic | 21.22 dBic | **22.42 – 23.96 dBic** (center **23.72 dBic**) | Pass |
-| Boresight Axial Ratio | ≤ 1.20 dB | 0.64 – 0.84 dB | **0.10 – 1.15 dB** (center **0.20 dB**, 11/11) | Pass |
-| HPBW (Az / El) | ~11° × 11° | 10.38° × 11.00° | **10.88° × 11.04°** | Pass |
-| Front-to-Back Ratio | > 40 dB | 46.2 dB | **59.2 dB** | Pass |
-
----
-
-### 2. Ultra-Compact 1–4 GHz PCB Log-Periodic Dipole Array (`≤ 90 × 105 mm`)
-
-- **Physical bottleneck:** A 4:1 bandwidth (`1.0–4.0 GHz`) LPDA on standard `1.6 mm` FR4 (`εr = 4.4`) with `S11 ≤ −10 dB` (`VSWR ≤ 1.925`) across the full band, strictly bounded inside a `90 × 105 mm` chamfered trapezoid. At `1.0 GHz`, a half-wave dipole arm on FR4 requires `~59.3 mm`, while the 90 mm width caps conventional perpendicular arms at `≤ 43 mm` (>27% length compression).
-- **Process:** Over `6.47 h` (including a **`6.04 h` unattended continuous loop** and `50` completed full-wave solves), the agent logged and preserved **14 distinct parametric HFSS Designs (`F1–F14`)**. Thirteen vertical miniaturization variants (L-bends, T-hats, C-hooks, high-Z λ/4 meander stubs, 16 via offsets) proved a hard `-8.90 dB` Pareto ceiling caused by the impedance transition between folded front elements and straight rear elements.
-- **Breakthrough (`F14`):** Pivoting away from local bends, the agent built a 13-element **43.8° forward-swept V self-similar LPDA** (`89.5 × 104.5 mm`). The trigonometric projection unfolds the first dipole to a full `59.33 mm` straight arm while preserving strict log-periodic scaling (`τ = 0.840`). Verified under multi-frequency adaptive meshing (1/2/4 GHz) and a 61-point sweep: **61/61 points pass from 1.00 to 4.20 GHz** (`worst S11 = −10.01 dB`, `VSWR ≤ 1.92`), smooth end-fire gain `1.79–3.67 dBi`, zero in-band suck-outs. Because `F1–F13` were preserved intact in `.aedt`, all 13 failed structures were later batch-exported to substantiate the physical-limit report for the client.
-
-![LPDA 14-topology exploration grid](docs/img/lpda-topologies-en.png)
-
-![LPDA F14 full-band performance](docs/img/lpda-eval.png)
-
----
-
-### 3. Additional Benchmarks: Ku-Band Transition & Folded-Waveguide Slot Array
-
-| Project | Outcome | Notes |
-| --- | --- | --- |
-| **Ku-band Coax-to-WR-62 Transition (15–17 GHz)** | **Delivered** · Worst `S11 = −16.77 dB` (`VSWR ≤ 1.34`, `S21 ≥ −0.09 dB`) | Improved by `4.2 dB` over baseline (`−12.53 dB`) using a single-piece machinable stepped ridge; passed ±0.05 mm single-var and ±0.02 mm combined tolerance checks. |
-| **Dual-Pol Folded-Waveguide Slot Array (16.5–17.2 GHz)** | **Delivered** · Full-band worst `SLL = −19.49 dB` (`−21.07 dB` @ `16.8 GHz` vs. `−18 dB` spec) | 16-column 32-port full dual-pol array verified in HFSS: all 16 H-pol ports active `VSWR ≤ 1.99`, peak gain `28.73–29.30 dBi`, XPD `46.0–51.8 dB`, V-pol coexistence `SLL ≤ −18.43 dB`, H/V isolation `−26.7 to −37.3 dB`. |
+| # | Campaign (Band) | Starting Input | Active Time / Touch | Key Breakthrough | Full-Wave Simulation Result |
+| --- | --- | --- | --- | --- | --- |
+| **01** | **Starlink-Style Ku RHCP Array** (`10.7–14.5 GHz`) | 1 prompt + SpaceX Patent `US 12,218,434 B2` | `6.06 h` (+`0.39 h` v2023) · 6 checkpoints | Octagonal stacked patches (`−17% f₀`), 42-via dual cavity + symmetric T-slot (`S21 ≤ −34.8 dB`), phase-center diagnosis | 8×8 128-port tri-DDM **21.27–23.73 dBic** (`93–96%` eff.), **AR 0.93–1.16 dB**, ±45° zero grating lobes |
+| **02** | **K–Ka ME-Dipole Phased Array** (`24–34 GHz`) | 1 prompt + IEEE TAP 2024 PDF (5 layers, 75 parts) | `5.07 h` net (`2.61 h` zero-touch 1st run) | Built 75-part 3D via-bridge cell in 33.6 s; 2-step impedance-gradient tune → 1×8 → 8×8 | 8×8 128-port FADDM **19.8–22.4 dBi**, center active **VSWR ≤ 1.85**, ±60°/±40° zero scan blindness |
+| **03** | **24 GHz Low-Cost 8×8 Array** (`24–24.5 GHz`) | Client 2-layer R-578Y(GT) parasitic-patch baseline | `3.34 h` (4× 8×8 arrays) · 3 brief turns | Proactively eliminated top Cu/PP layer with 1-layer coplanar ring-slot `F3` + half-array mirror symmetry | 64-port active **VSWR 100% ≤ 1.36**, ±45° E-plane drop **−2.20 / −2.20 dB (0.00 dB)**, ±50° all 4 planes `< 3.0 dB` |
+| **04** | **Ku 16-Col Dual-Pol WG Slot Array** (`16.5–17.2 GHz`) | 1.085M-mesh baked `.aedt` + 2 IEEE papers | `11.99 h` (V + Physics + H) | Restored 307 parametric expressions; quantified `b_ridge = −0.127` & `2.25×` Zone-B coax conductance jump | H-pol **SLL ≤ −19.49 dB**, V-pol **SLL −18.17 to −23.73 dB**, **28.73–29.30 dBi**, XPD 46–52 dB + 2 one-shot CLIs |
+| **05** | **L-Band 8×8 Satcom Array** (`1.525–1.6605 GHz`) | Mass/cost spec + IEEE AWPL 2011 paper | `6.03 h` (Plan B `2.22 h`, 2 turns) | Proved direct scaling exceeds area `3.4×`; rebuilt 64 stamped-Al patches + dual seq-rot feed + rear Type-N coax | **VSWR 1.18–1.31**, **22.42–23.96 dBic**, **AR 0.10–1.15 dB**, 885×885 mm, `~5.7 kg` (1st-shot 8×8 pass) |
+| **06** | **1–4 GHz Ultra-Compact PCB LPDA** (`≤ 90×105 mm`) | 1-sentence tight box (`>27%` arm compression) | `6.47 h` (`6.04 h` unattended, 4 turns) | `F1–F13` mapped `−8.90 dB` vertical ceiling; proposed 43.8° swept-V self-similar `F14` + 30-min client limit report | **61/61 pts S11 ≤ −10.01 dB** (`1.00–4.20 GHz`), smooth gain `1.79–3.67 dBi`, zero in-band suck-outs |
+| **07** | **24.1G Solar Grid & 3D Choke-Ring GNSS** | Legacy CST 2025 cell & HFSS 2021 (+radome) | `4.40 h` + `13.14 h` (incl. `3.28 h` radome) | HFSS 2026 + CST 2025 GaAs cross-verification; pure-lathe CNC 5-slot staggered choke base `F3` across 9 freqs | **89.94% optical**, GaAs **17.14 dBi / 89.6% eff.**; GNSS **FBR 30.7 dB**, **Roll-off 16.1 dB** |
 
 <p align="center">
-  <img src="docs/img/ku-sparams-en.png" width="48%" alt="Ku-band transition S-parameters">
-  <img src="docs/img/folded-pattern-en.png" width="48%" alt="Folded-waveguide slot array pattern">
+  <img src="docs/img/cb-01-scan.png" width="49%" alt="Starlink-style Ku 8x8 DDM ±45 degree scan patterns">
+  <img src="docs/img/cb-03-scan-cmp.png" width="49%" alt="24 GHz 4-way 8x8 finite array scan envelope comparison">
 </p>
+
+![Audited session telemetry across 7 campaigns and end-to-end autonomous time split](docs/img/cb-telemetry-en.png)
+
+*Audited session telemetry across all 7 campaigns (left) and end-to-end K–Ka 8×8 time breakdown (right): 60.7% HFSS full-wave compute vs. 29.0% autonomous design, modeling, and reporting.*
+
+*Additional benchmark delivered earlier:* **Ku-Band Coax-to-WR-62 Transition (15–17 GHz)** — improved worst `S11` from `−12.53 dB` to `−16.77 dB` (`VSWR ≤ 1.34`, `S21 ≥ −0.09 dB`) with a single-piece machinable stepped ridge passing `±0.05 mm` single-var and `±0.02 mm` combined tolerance checks.
 
 ---
 

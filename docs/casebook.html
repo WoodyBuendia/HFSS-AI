@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagship Casebook · HFSS-AI</title>
+<meta name="description" content="Seven complex antenna and phased-array full-wave engineering campaigns (1–34 GHz) completed with HFSS-AI: Starlink-style Ku array, K–Ka ME-dipole array, 24 GHz single-layer ring-slot array, 1.085M-mesh dual-pol waveguide slot array, L-band 8x8 satcom array, 1–4 GHz compact LPDA, solar-integrated grid array, and 9-frequency 3D choke-ring GNSS base.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-lang="en">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+          <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>
+        </svg>
+      </span>
+      <span>HFSS-AI</span>
+      <span class="brand-tag en">Casebook V1.0</span>
+      <span class="brand-tag zh">实战案例集 V1.0</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+      <a href="casebook.html" class="active"><span class="en">Casebook</span><span class="zh">实战案例集</span></a>
+      <a href="guide.html"><span class="en">Guide</span><span class="zh">平台手册</span></a>
+      <a href="index.html#console"><span class="en">Console</span><span class="zh">网页端</span></a>
+      <a href="index.html#compare"><span class="en">Compare</span><span class="zh">方案对比</span></a>
+      <a href="index.html#trial"><span class="en">Trial</span><span class="zh">试用申请</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener">
+        <span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span>
+      </a>
+      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41"/></svg>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en" type="button" aria-pressed="true">EN</button>
+        <button id="lang-zh" type="button" aria-pressed="false">中文</button>
+      </div>
+
+      <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+    <a href="casebook.html"><span class="en">Flagship Casebook (7 Cases)</span><span class="zh">复杂天线实战案例集（7 大案例）</span></a>
+    <a href="guide.html"><span class="en">Platform Guide (9 Chapters)</span><span class="zh">平台手册（9 章）</span></a>
+    <a href="index.html#trial"><span class="en">Request a Trial</span><span class="zh">试用申请</span></a>
+    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
+    <a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<div class="guide-shell">
+  <!-- LEFT CASEBOOK SIDEBAR -->
+  <aside class="guide-sidebar" aria-label="Casebook Chapters">
+    <div class="sidebar-head">
+      <strong><span class="en">Antenna Casebook V1.0</span><span class="zh">复杂天线实战案例集 V1.0</span></strong>
+      <span><span class="en">7 Campaigns · 1–34 GHz</span><span class="zh">7 大标杆项目 · 1–34 GHz</span></span>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">OVERVIEW</span><span class="zh">实战总览</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#ledger" class="active"><span class="num">00</span><span class="en">Telemetry Ledger</span><span class="zh">7 大项目全景总账</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">PHASED ARRAYS</span><span class="zh">宽带与毫米波相控阵</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#case-01"><span class="num">01</span><span class="en">Starlink-Style Ku 8×8</span><span class="zh">星链式 Ku 相控阵</span></a></li>
+        <li><a href="#case-02"><span class="num">02</span><span class="en">K–Ka ME-Dipole 8×8</span><span class="zh">K–Ka ME 偶极子阵</span></a></li>
+        <li><a href="#case-03"><span class="num">03</span><span class="en">24G 1-Layer Ring-Slot</span><span class="zh">24G 单层环缝阵</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">WAVEGUIDE · SATCOM · UWB</span><span class="zh">波导阵 · 卫通阵 · 小型化</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#case-04"><span class="num">04</span><span class="en">Ku 16-Col Dual-Pol WG</span><span class="zh">Ku 16 列双极化缝隙阵</span></a></li>
+        <li><a href="#case-05"><span class="num">05</span><span class="en">L-Band 8×8 Satcom</span><span class="zh">L 波段 8×8 卫星阵</span></a></li>
+        <li><a href="#case-06"><span class="num">06</span><span class="en">1–4 GHz Compact LPDA</span><span class="zh">1–4 GHz 小型化 LPDA</span></a></li>
+      </ul>
+    </div>
+
+    <div class="sidebar-part">
+      <div class="sidebar-part-title"><span class="en">CROSS-SOLVER &amp; ROI</span><span class="zh">跨软件集成与复盘</span></div>
+      <ul class="sidebar-links">
+        <li><a href="#case-07"><span class="num">07</span><span class="en">Solar Grid &amp; 3D Choke</span><span class="zh">太阳能栅格 &amp; 3D 扼流圈</span></a></li>
+        <li><a href="#synthesis"><span class="num">08</span><span class="en">Capabilities &amp; ROI</span><span class="zh">能力提炼与量化复盘</span></a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- CENTER ARTICLE -->
+  <article class="guide-article">
+    <div class="guide-crumb">
+      <span class="en">HFSS-AI · ENGINEERING HARNESS · FLAGSHIP CASEBOOK V1.0</span>
+      <span class="zh">HFSS-AI · ENGINEERING HARNESS · 复杂天线实战案例集 V1.0</span>
+    </div>
+    <h1>
+      <span class="en">Autonomous Complex Antenna &amp; Array Casebook</span>
+      <span class="zh">复杂天线与大型阵列自主攻坚实战案例集</span>
+    </h1>
+    <p class="guide-intro">
+      <span class="en">Seven real antenna and phased-array full-wave campaigns completed over 15 days (Nov 21 – Dec 6, 2026) across 1–34 GHz — tracked from initial prompt and patent/paper baseline through autonomous modeling, physics diagnosis, and full-wave verification in ANSYS HFSS 2026 R1 (with CST 2025 cross-solver validation). Click any figure to zoom full resolution.</span>
+      <span class="zh">完整记录 2026 年 11 月 21 日至 12 月 6 日 15 天内完成的 7 大高难度天线与大型阵列项目（覆盖 1–34 GHz），涵盖从首句任务输入、专利/论文解析、自主三维建模、长程无干预优化到 ANSYS HFSS 2026 R1（及 CST 2025 跨软件）全波终验的完整实绩。点击任意插图可放大查看细节。</span>
+    </p>
+
+    <div class="casebook-actions">
+      <a class="btn btn-primary btn-sm en" href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20Request%20Flagship%20Casebook%20PDF">Request Full Casebook PDF by Email ↗</a>
+      <a class="btn btn-primary btn-sm zh" href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20%E7%B4%A2%E5%8F%96%E5%A4%8D%E6%9D%82%E5%A4%A9%E7%BA%BF%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E9%9B%86%20PDF">如需完整案例集 PDF，请发邮件索取 ↗</a>
+      <a class="btn btn-secondary btn-sm" href="index.html#trial"><span class="en">Request a Trial</span><span class="zh">申请免费试用</span></a>
+    </div>
+
+    <div class="stat-strip" style="margin-top:0">
+      <div class="stat-box">
+        <div class="stat-val accent">15d · 7</div>
+        <div class="stat-lbl"><span class="en">Campaigns (1–34 GHz)</span><span class="zh">15 天完成 7 大标杆项目</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val pass">50+ h</div>
+        <div class="stat-lbl"><span class="en">Net active runs (max 6.04 h auto)</span><span class="zh">端到端活跃工时（最长 6.04h 无人）</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val">3,700+</div>
+        <div class="stat-lbl"><span class="en">Autonomous tool calls / 6,200+ steps</span><span class="zh">自主工具调用 / 6,200+ 推演步</span></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val accent">128-Port</div>
+        <div class="stat-lbl"><span class="en">Finite arrays &amp; 1.085M-mesh WG</span><span class="zh">128 口有限阵 &amp; 108.5 万网格</span></div>
+      </div>
+    </div>
+
+    <!-- ==================== 00 LEDGER ==================== -->
+    <section class="chapter" id="ledger">
+      <div class="chapter-kicker">00 · VERIFIED TELEMETRY LEDGER</div>
+      <h2>
+        <span class="en">Seven complex EM campaigns: audited telemetry overview</span>
+        <span class="zh">7 大复杂电磁工程全景遥测总账</span>
+      </h2>
+      <p>
+        <span class="en">Every runtime, human touchpoint, step count, and tool call below comes directly from session logs and archived ANSYS HFSS 2026 R1 full-wave simulation records.</span>
+        <span class="zh">以下活跃时长、人工介入轮次、步数与工具调用均取自真实项目执行日志与归档的 ANSYS HFSS 2026 R1 全波仿真记录。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage dark-card">
+          <img src="img/cb-cover-en.png" data-src-en="img/cb-cover-en.png" data-src-zh="img/cb-cover-zh.png" alt="Four 8x8 flagship phased and satcom arrays modeled and solved in HFSS 2026 R1">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Four 64-element finite arrays completed in HFSS 2026 R1: Starlink-style Ku triangular-lattice array (top left), K–Ka dual-pol ME-dipole array (top right), 24 GHz single-layer coplanar ring-slot array (bottom left), and L-band stamped-aluminum satcom array (bottom right).</span>
+          <span class="zh">在 HFSS 2026 R1 中完成的四套 64 单元有限阵全波模型：星链式 Ku 三角晶格相控阵（左上）、K–Ka 双极化磁电偶极子相控阵（右上）、24 GHz 单层同面环缝低成本相控阵（左下）与 L 波段冲压铝片圆极化卫星阵（右下）。</span>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap" style="margin-top:22px">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th><span class="en">Campaign (Band)</span><span class="zh">实战案例（频段）</span></th>
+              <th><span class="en">Starting Input</span><span class="zh">起点与参考</span></th>
+              <th><span class="en">Active / Touch</span><span class="zh">活跃时长 / 介入</span></th>
+              <th><span class="en">Steps / Calls</span><span class="zh">步数 / 工具</span></th>
+              <th><span class="en">Key Engineering Breakthrough</span><span class="zh">核心技术突破</span></th>
+              <th><span class="en">Full-Wave Result</span><span class="zh">终局全波仿真结果</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="#case-01"><strong><span class="en">01 · Starlink-Style Ku Array</span><span class="zh">01 · 星链式 Ku 相控阵</span></strong></a><br><code>10.7–14.5 GHz</code></td>
+              <td><span class="en">1 prompt + SpaceX Patent US 12,218,434 B2</span><span class="zh">1 句指令 + SpaceX 专利 US 12,218,434 B2</span></td>
+              <td><code>6.06 h</code> (+0.39 h v2023)<br><span class="en">6 checkpoints</span><span class="zh">6 轮节点拍板</span></td>
+              <td><code>976</code> / <code>550</code></td>
+              <td><span class="en">Octagonal stacked patch (−17% f₀), 42-via dual cavity + T-slot, phase-center diagnosis</span><span class="zh">60° 菱形八角贴片降频 17%，42 孔双背腔 + T 缝，相心偏置诊断</span></td>
+              <td class="col-hi"><span class="en">8×8 128-port DDM 23.73 dBic · 93–96% eff · AR ≤ 1.16 dB</span><span class="zh">8×8 128 口 DDM 23.73 dBic · 效率 93–96% · AR ≤ 1.16 dB</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-02"><strong><span class="en">02 · K–Ka ME-Dipole Array</span><span class="zh">02 · K–Ka ME 偶极子阵</span></strong></a><br><code>24–34 GHz</code></td>
+              <td><span class="en">1 prompt + IEEE TAP 2024 (5-layer, 75 parts)</span><span class="zh">1 句指令 + IEEE TAP 2024 论文（5 层 75 零件）</span></td>
+              <td><code>5.07 h</code> net<br><span class="en">2.61 h zero-touch 1st run</span><span class="zh">首轮 2.61 h 零干预</span></td>
+              <td><code>718</code> / <code>405</code></td>
+              <td><span class="en">75-part 3D via-bridge cell in 33.6 s; 2-step gradient tune → 1×8 → 8×8</span><span class="zh">5 层 75 零件 33.6 s 建成；2 轮阻抗梯度纠偏直通 1×8 与 8×8</span></td>
+              <td class="col-hi"><span class="en">8×8 128-port FADDM 22.4 dBi · VSWR ≤ 1.85 · ±60° zero blind</span><span class="zh">8×8 128 口 FADDM 22.4 dBi · VSWR ≤ 1.85 · ±60° 零盲区</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-03"><strong><span class="en">03 · 24 GHz Low-Cost Array</span><span class="zh">03 · 24 GHz 低成本相控阵</span></strong></a><br><code>24–24.5 GHz</code></td>
+              <td><span class="en">2-layer R-578Y(GT) parasitic-patch spec</span><span class="zh">双层 R-578Y(GT) 寄生贴片原始方案</span></td>
+              <td><code>3.34 h</code> (4× 8×8)<br><span class="en">3 brief turns</span><span class="zh">3 轮极简交互</span></td>
+              <td><code>334</code> / <code>194</code></td>
+              <td><span class="en">Proposed 1-layer coplanar ring-slot F3 (cut top Cu/PP) + half-array mirror</span><span class="zh">主动提出单层同面环缝 F3（省整层铜与 PP）+ 半阵镜像对称</span></td>
+              <td class="col-hi"><span class="en">64-port VSWR 100% ≤ 1.36 · ±45° 0.00 dB E-plane sym</span><span class="zh">64 口 VSWR 100% ≤ 1.36 · ±45° E 面 0.00 dB 对称</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-04"><strong><span class="en">04 · Ku 16-Col Dual-Pol WG</span><span class="zh">04 · Ku 16 列双极化缝隙阵</span></strong></a><br><code>16.5–17.2 GHz</code></td>
+              <td><span class="en">1.085M-mesh baked .aedt + 2 IEEE papers</span><span class="zh">108.5 万网格烘焙工程 + 2 篇经典 IEEE 论文</span></td>
+              <td><code>11.99 h</code><br><span class="en">Phased goals</span><span class="zh">分阶段目标驱动</span></td>
+              <td><code>1,919</code> / <code>1,148</code></td>
+              <td><span class="en">Restored 307 expressions; quantified b_ridge=−0.127 &amp; 2.25× Zone-B jump</span><span class="zh">回填 307 处参数表达式；量化脊隙感纳 −0.127 与中心缝 2.25× 跳变</span></td>
+              <td class="col-hi"><span class="en">H-pol SLL ≤ −19.49 dB · V-pol SLL ≤ −18.17 dB · 2 CLIs</span><span class="zh">H 极化 SLL ≤ −19.49 dB · V 极化 SLL ≤ −18.17 dB</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-05"><strong><span class="en">05 · L-Band 8×8 Satcom</span><span class="zh">05 · L 波段 8×8 卫星终端阵</span></strong></a><br><code>1.525–1.66 GHz</code></td>
+              <td><span class="en">Mass/cost spec + IEEE AWPL 2011 paper</span><span class="zh">减重降本指标 + IEEE AWPL 2011 论文</span></td>
+              <td><code>6.03 h</code> (Plan B 2.22 h)<br><span class="en">2 turns for Plan B</span><span class="zh">方案 B 仅 2 轮</span></td>
+              <td><code>1,060</code> / <code>546</code></td>
+              <td><span class="en">Proved direct scaling exceeds area 3.4×; rebuilt 64 stamped-Al + N-coax</span><span class="zh">核算直接缩放超面积 3.4×；重构 64 冲压铝片 + 背面 N 型同轴</span></td>
+              <td class="col-hi"><span class="en">VSWR ≤ 1.31 · AR ≤ 1.15 dB · 23.96 dBic · ~5.7 kg</span><span class="zh">VSWR ≤ 1.31 · AR ≤ 1.15 dB · 23.96 dBic · 约 5.7 kg</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-06"><strong><span class="en">06 · 1–4 GHz Compact LPDA</span><span class="zh">06 · 1–4 GHz 极小型化 LPDA</span></strong></a><br><code>≤ 90×105 mm</code></td>
+              <td><span class="en">1-sentence tight box (&gt;27% arm compression)</span><span class="zh">单句极限外廓要求（振子压缩 &gt; 27%）</span></td>
+              <td><code>6.47 h</code> (6.04 h auto)<br><span class="en">4 turns total</span><span class="zh">4 轮交互（6h 无人）</span></td>
+              <td><code>737</code> / <code>320</code></td>
+              <td><span class="en">F1–F13 mapped −8.90 dB ceiling; proposed 43.8° swept-V self-similar F14</span><span class="zh">F1–F13 证伪传统 −8.90 dB 极限；提出 43.8° 前掠 V 形 F14</span></td>
+              <td class="col-hi"><span class="en">61/61 pts S11 ≤ −10.01 dB · 30-min limit report</span><span class="zh">61/61 点 S11 ≤ −10.01 dB · 30 分钟导出极限报告</span></td>
+            </tr>
+            <tr>
+              <td><a href="#case-07"><strong><span class="en">07 · Solar Grid &amp; 3D Choke</span><span class="zh">07 · 太阳能栅格 &amp; 3D 扼流圈</span></strong></a><br><code>24.1G / 9-Freq GNSS</code></td>
+              <td><span class="en">Existing CST 2025 cell &amp; HFSS 2021 (+radome)</span><span class="zh">既有 CST 2025 工程 &amp; HFSS 2021（含后期加罩）</span></td>
+              <td><code>4.40 h</code> + <code>13.14 h</code><br><span class="en">Autonomous after spec</span><span class="zh">确认需求后自主闭环</span></td>
+              <td><code>1,439</code> / <code>741</code></td>
+              <td><span class="en">HFSS 2026 + CST 2025 GaAs check; CNC 5-slot staggered choke base F3</span><span class="zh">HFSS/CST 跨软件 GaAs 复核；自主提出纯车削 CNC 5 槽底座 F3</span></td>
+              <td class="col-hi"><span class="en">89.94% optical · 17.14 dBi · FBR 30.7 dB / Roll 16.1 dB</span><span class="zh">透光 89.94% · 17.14 dBi · FBR 30.7 dB / Roll 16.1 dB</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== CASE 01 ==================== -->
+    <section class="chapter" id="case-01">
+      <div class="chapter-kicker">CASE 01 · Ku 10.7–14.5 GHz STARLINK-STYLE RHCP PHASED ARRAY</div>
+      <h2>
+        <span class="en">From SpaceX patent schematic to 128-port triangular-lattice DDM</span>
+        <span class="zh">从 SpaceX 专利图谱到 128 端口三角晶格 DDM 全波复现与改进</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 1 prompt + US 12,218,434 B2</span><span class="zh">起点：1 句指令 + SpaceX 专利 US 12,218,434 B2</span></span>
+        <span class="case-tag-chip"><span class="en">6.06 h active (+0.39 h v2023 port) · 6 checkpoints</span><span class="zh">活跃 6.06 h（+0.39 h 降版本）· 6 轮节点拍板</span></span>
+        <span class="case-tag-chip"><span class="en">976 steps · 550 tool calls · 77 freq pts</span><span class="zh">976 推演步 · 550 次工具 · 77 频点</span></span>
+      </div>
+      <p>
+        <span class="en">SpaceX Patent <code>US 12,218,434 B2</code> outlines a low-cost phased array using external air-supported stacked patches over an L1/L2 slot-fed PCB back-cavity, but discloses no dimensions or cavity-isolation layout. Covering <code>10.7–14.5 GHz</code> (30.2% fractional bandwidth) inside a tight 60° rhombus lattice quickly runs into patch-size ceilings and cross-pol degradation.</span>
+        <span class="zh">SpaceX 专利 <code>US 12,218,434 B2</code> 给出了外置双层空气支承贴片加多层板缝隙耦合背腔的低成本相控阵思路，但未公开任何具体尺寸与隔离腔细节。在 60° 菱形晶胞内同时覆盖 <code>10.7–14.5 GHz</code>（30.2% 相对带宽）与 ±45° 宽角扫描，很容易触及圆贴片尺寸上限与端口隔离恶化。</span>
+      </p>
+
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-val accent">21.27–23.73</div>
+          <div class="stat-lbl"><span class="en">8×8 Gain dBic (93–96% eff.)</span><span class="zh">8×8 增益 dBic（口径效率 93–96%）</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val pass">0.93–1.16 dB</div>
+          <div class="stat-lbl"><span class="en">8×8 Broadside Axial Ratio</span><span class="zh">8×8 全带法向轴比 AR</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val pass">−19.6 dB</div>
+          <div class="stat-lbl"><span class="en">14.5 GHz φ=30° ±45° Scan SLL</span><span class="zh">14.5 GHz φ=30° ±45° 扫描副瓣</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">≤ 1.68 / −34.8</div>
+          <div class="stat-lbl"><span class="en">Unit Active VSWR / S21 (dB)</span><span class="zh">单元有源 VSWR / 隔离度 (dB)</span></div>
+        </div>
+      </div>
+
+      <ol>
+        <li><span class="en"><strong>Upfront physics ceiling audit:</strong> Locked lattice spacing <code>d = 12.70 mm</code> (9.2% margin below the <code>13.98 mm</code> grating-lobe ceiling at 14.5 GHz ±45°) and flagged the tight <code>R = 5.50 mm</code> inscribed circle inside the 60° rhombus.</span><span class="zh"><strong>建模前物理天花板核算：</strong>先算清 14.5 GHz ±45° 无栅瓣上限 <code>13.98 mm</code>，锁定晶格间距 <code>d = 12.70 mm</code>（预留 9.2% 裕量），并指出 60° 菱形晶胞内切圆半径仅有 <code>5.50 mm</code>。</span></li>
+        <li><span class="en"><strong>Octagonal stacked patches (−17% resonance shift):</strong> Replaced size-limited circular patches with chamfered octagonal stacked patches, lowering the fundamental resonance by 17% inside the exact same rhombus footprint while keeping four-fold symmetry.</span><span class="zh"><strong>八角叠层贴片突破谐振下限：</strong>放弃受限于内切圆的圆贴片，采用切角八边形双谐振叠层贴片，在相同晶胞包络下将基频谐振降低 17%，同时严格保持四重对称。</span></li>
+        <li><span class="en"><strong>42-via dual cavity + symmetric T-shaped H-slots:</strong> After falsifying diagonal offset L-slots (<code>S21 = −8.2 dB</code>), converged on a <code>y = 0</code> mirror-symmetric T-shaped H-slot layout with a 7-via center septum, pushing port isolation to <code>−34.8 to −39.7 dB</code>.</span><span class="zh"><strong>42 孔双深背腔 + T 形正交 H 缝：</strong>证伪对角偏置 L 缝（隔离仅 −8.2 dB）后，收敛到 <code>y = 0</code> 镜面对称 T 形正交 H 缝配 7 孔中隔墙，端口隔离达 <code>−34.8 ~ −39.7 dB</code>。</span></li>
+        <li><span class="en"><strong>128-port triangular DDM &amp; v2023 downgrade:</strong> Held total stack height to <code>2.908 mm</code> (≤ 3.0 mm) and completed 64-element / 128-port triangular-lattice DDM verification (<code>114.3 × 88.0 × 2.91 mm</code>). Pinpointed 14.5 GHz one-sided scan AR tilt to the <code>Δx = 3.9 mm</code> T-slot phase-center offset, supplied lookup-table phase compensation and 2×2 sequential-rotation remedies, packaged an executable Engineering Skill, and delivered an autonomous HFSS 2023 downgrade in 23 minutes (<code>0.39 h</code>, 60 tool calls) when requested.</span><span class="zh"><strong>128 端口三角晶格 DDM 与 23 分钟跨版本降级：</strong>总厚压至 <code>2.908 mm</code>（≤ 3.0 mm），完成 64 单元 / 128 端口交错矩形三角阵全波 DDM 验证（<code>114.3 × 88.0 × 2.91 mm</code>）；定量定位 14.5 GHz 单侧极限扫角轴比不对称源于 T 形缝 <code>Δx = 3.9 mm</code> 相心偏移，给出查表相补与 2×2 顺序旋转方案，沉淀可复用 Skill，并在客户提出仅装有 HFSS 2023 后用 23 分钟（<code>0.39 h</code>、60 次工具）自主完成 3D Component 降版本重构与兼容复核。</span></li>
+      </ol>
+
+      <div class="fig-grid-3">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-01-array.png" alt="8x8 triangular-lattice Starlink-style finite array in HFSS">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">8×8 staggered triangular-lattice finite array (114.3×88.0×2.91 mm)</span><span class="zh">8×8 交错矩形三角晶格有限阵（114.3×88.0×2.91 mm）</span></figcaption>
+        </figure>
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-01-unit-patch.png" alt="Peeled octagonal stacked patches in 60-degree rhombus unit cell">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">Peeled unit cell: chamfered octagonal stacked patches</span><span class="zh">单元剥离视图：切角八边形双层空气支承贴片</span></figcaption>
+        </figure>
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-01-unit-cavity.png" alt="42-via dual back-cavity and symmetric T-shaped slot feed">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">42-via dual cavity with 7-via septum &amp; T-shaped H-slots</span><span class="zh">42 孔双深背腔、7 孔中隔墙与正交馈线</span></figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-01-scan.png" alt="Starlink-style 8x8 triangular-lattice full-wave DDM scan patterns at 10.7, 12.6, and 14.5 GHz">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Full-wave 8×8 DDM RHCP realized gain scan patterns across φ = 0° (top) and φ = 90° (bottom) at 10.7 / 12.6 / 14.5 GHz (±45° scan, zero blindness, zero grating lobes; original Chinese axis labels from the HFSS 2026 R1 report).</span>
+          <span class="zh">8×8 交错三角晶格有限阵全波 DDM 扫描方向图（10.7 / 12.6 / 14.5 GHz · φ = 0°/90° 平面 · ±45° 扫描零盲区零栅瓣）。</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== CASE 02 ==================== -->
+    <section class="chapter" id="case-02">
+      <div class="chapter-kicker">CASE 02 · K–Ka 24–34 GHz DUAL-POL ME-DIPOLE PHASED ARRAY</div>
+      <h2>
+        <span class="en">One prompt, zero intervention: IEEE TAP 2024 paper to 128-port FADDM</span>
+        <span class="zh">单句指令零人工干预：从 IEEE TAP 2024 论文直通 128 端口 FADDM</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 1 prompt + IEEE TAP Vol. 72, No. 9 (2024)</span><span class="zh">起点：1 句指令 + IEEE TAP 2024 论文 PDF</span></span>
+        <span class="case-tag-chip"><span class="en">2.61 h zero-touch 1st run (5.07 h net)</span><span class="zh">首轮 2.61 h 零干预（净工时 5.07 h）</span></span>
+        <span class="case-tag-chip"><span class="en">718 steps · 405 calls · 89 min AI net time</span><span class="zh">718 步 · 405 次工具 · AI 净决策 89 min</span></span>
+      </div>
+      <p>
+        <span class="en">Starting from a single user prompt referencing the target spec and an IEEE TAP 2024 dual-polarized magneto-electric (ME) dipole phased array paper, HFSS-AI ran uninterrupted for 2.61 hours in the first pass — building the 5-layer, 75-part unit cell, diagnosing a 34 GHz impedance mismatch, verifying ±60° scan-blindness suppression, and progressing through a 1×8 linear array to the full 8×8 128-port radiation-boundary FADDM solve.</span>
+        <span class="zh">仅凭一句任务指令和 IEEE TAP 2024 双极化磁电偶极子相控阵论文，HFSS-AI 在首轮连续运行 2.61 小时零人工介入：自动完成 5 层 75 零件复杂单元建模、通过阻抗实部轨迹诊断 34 GHz 失配并两轮调通、复核 ±60° 周期无盲区扫描，随后逐级推进至 1×8 线阵与 8×8 128 端口辐射边界 FADDM 终验。</span>
+      </p>
+
+      <ul class="timeline-list">
+        <li class="tl-item">
+          <span class="tl-time">15:08</span>
+          <div class="tl-body">
+            <strong><span class="en">Single-prompt kickoff</span><span class="zh">单句输入启动</span></strong>
+            <span><span class="en">User submits one sentence referencing the spec and IEEE TAP 2024 PDF; zero human input for the next 2.61 hours.</span><span class="zh">用户输入一句要求理解指标与文献、完成仿真并交付报告和 HFSS 模型，此后首轮 2.61 小时零人工介入。</span></span>
+          </div>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">15:27–15:46</span>
+          <div class="tl-body">
+            <strong><span class="en">5-layer 75-part 3D build &amp; autonomous self-repair</span><span class="zh">5 层 75 零件三维建模与自主排障</span></strong>
+            <span><span class="en">Parsed RO4350B (0.254/0.422/0.338 mm) + RO4450F (0.202 mm × 2) stackup, 3D meandered via bridges, 12 shorting pins, 16-via grounded strips, 4 air grooves, and orthogonal L-probes; built all 75 parts in 33.6 s and self-repaired z = 0 coax intersections and Material Override flags.</span><span class="zh">解析 RO4350B/RO4450F 叠层、3D 曲折盲孔桥、12 根短路柱、16 盲孔接地带、4 条贯通空气槽与双正交 L 探针；33.6 秒建完 75 零件，自主定位并修复 z = 0 同轴穿孔与材料覆盖。</span></span>
+          </div>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">15:49–15:57</span>
+          <div class="tl-body">
+            <strong><span class="en">Impedance gradient diagnosis → 2-step full-band closure (8 min)</span><span class="zh">阻抗梯度诊断 → 2 轮优化实现 24–34 GHz 全带达标（8 分钟）</span></strong>
+            <span><span class="en">Nominal paper dimensions gave V-pol S11 = −7.60 dB at 34 GHz (Re(Zin) dropped to 21 Ω). Step 1 probed coupling sensitivity; Step 2 lengthened/widened L-probes (<code>lp1 = 2.25 mm</code>, <code>lp2 = 1.80 mm</code>), closing 24–34 GHz dual-pol compliance (VSWR 1.99 / 1.72, S21 ≤ −28.5 dB).</span><span class="zh">文献标称尺寸在 34 GHz 处 V 极化 S11 仅 −7.60 dB（阻抗实部跌至 21 Ω）。第 1 轮试探耦合梯度方向，第 2 轮反向加长加宽 L 探针（<code>lp1 = 2.25 mm</code>、<code>lp2 = 1.80 mm</code>），8 分钟内实现 24–34 GHz 双极化全带达标（VSWR 1.99 / 1.72，S21 ≤ −28.5 dB）。</span></span>
+          </div>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">16:11–17:20</span>
+          <div class="tl-body">
+            <strong><span class="en">7-angle periodic scan → 1×8 linear array progression</span><span class="zh">7 扫描角周期验证 → 1×8 有限线阵自动递进</span></strong>
+            <span><span class="en">Verified ±60° E/H periodic scan without blindness, then built and solved the 1×8 linear array with port-polarity calibration (38.8 min).</span><span class="zh">完成周期单元 ±60° E/H 面扫描无盲区复核，随后自动构建 1×8 有限线阵完成端口极性校准与宽角扫描验证（38.8 分钟）。</span></span>
+          </div>
+        </li>
+        <li class="tl-item">
+          <span class="tl-time">18:24–21:09</span>
+          <div class="tl-body">
+            <strong><span class="en">8×8 128-port FADDM verification &amp; automated reporting</span><span class="zh">8×8 128 端口 FADDM 终验与自动出报告</span></strong>
+            <span><span class="en">Detected and self-recovered a remote queue stall, completed the 64-element / 128-port radiation-boundary 8×8 FADDM solve, and exported the engineering Word report plus minute-by-minute telemetry log.</span><span class="zh">面对远端求解队列卡顿自主诊断并重启恢复，完成 64 单元 / 128 端口辐射边界 8×8 全波 FADDM 终验，并自动生成 Word 设计报告与逐分钟耗时审计日志。</span></span>
+          </div>
+        </li>
+      </ul>
+
+      <div class="fig-grid-2">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-02-array.png" alt="K-Ka 8x8 128-port dual-pol ME-dipole phased array in HFSS">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">8×8 128-port FADDM dual-pol ME-dipole finite array</span><span class="zh">8×8 128 端口双极化磁电偶极子 FADDM 方阵</span></figcaption>
+        </figure>
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-02-unit.png" alt="5-layer 75-part K-Ka ME-dipole unit cell in HFSS">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">5-layer 75-part unit cell (RO4350B/RO4450F + 3D via bridges + air grooves)</span><span class="zh">5 层 75 零件单元（3D 盲孔桥、16 盲孔接地带与 4 条贯通空气槽）</span></figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-02-gain-vswr.png" alt="8x8 broadside realized gain 19.8-22.4 dBi and center element active VSWR <= 1.85">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Full-wave 8×8 FADDM broadside realized gain (19.8–22.4 dBi across 24–34 GHz, left) and center element [4,4] V/H active VSWR (≤ 1.85 across the full 34.5% band, right).</span>
+          <span class="zh">8×8 辐射边界全波 FADDM 法向实现增益（19.8–22.4 dBi，左）与中心单元 [4,4] 双极化法向有源 VSWR（全带 ≤ 1.85，右）。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-02-scan.png" alt="8x8 full-wave wide-angle scan patterns at 24, 31.5, 32, and 34 GHz">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Full-wave 8×8 wide-angle scan cuts: ±60° at 24 and 31.5 GHz (V-pol H-plane), ±50°/+53° at 32 GHz (V-pol E-plane), and ±40° at 34 GHz (H-pol E-plane) with zero scan blindness.</span>
+          <span class="zh">8×8 全波宽角扫描方向图：24 / 31.5 GHz 实现 ±60°、32 GHz 实现 ±50°/+53°、34 GHz 实现 ±40° 扫描，全频段无扫描盲区。</span>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap" style="margin-top:18px">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th><span class="en">Benchmark Metric</span><span class="zh">对账指标</span></th>
+              <th><span class="en">IEEE TAP 2024 Target</span><span class="zh">IEEE TAP 2024 论文目标</span></th>
+              <th><span class="en">HFSS 2026 R1 Full-Wave Result</span><span class="zh">本次全波终验结果</span></th>
+              <th><span class="en">Status</span><span class="zh">验证结论</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Band &amp; Port Isolation</span><span class="zh">工作频段与端口隔离</span></td>
+              <td>24–34 GHz / &gt; 25 dB</td>
+              <td>24–34 GHz / 28.5–41.3 dB</td>
+              <td class="col-hi"><span class="en">Pass</span><span class="zh">全带达标</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">8×8 Center Active VSWR</span><span class="zh">8×8 中心元有源 VSWR</span></td>
+              <td>≤ 2.0 (Dual-Linear)</td>
+              <td>V/H Full-Band ≤ 1.85</td>
+              <td class="col-hi"><span class="en">Exceeds</span><span class="zh">优于指标</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Gain &amp; Wide-Angle Scan</span><span class="zh">法向增益与宽角扫描</span></td>
+              <td><span class="en">Scan-blindness mitigation</span><span class="zh">宽角盲区抑制</span></td>
+              <td>19.8–22.4 dBi · ±60° / ±40°</td>
+              <td class="col-hi"><span class="en">Verified</span><span class="zh">零盲区复现</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== CASE 03 ==================== -->
+    <section class="chapter" id="case-03">
+      <div class="chapter-kicker">CASE 03 · 24–24.5 GHz LOW-COST 8×8 PHASED ARRAY</div>
+      <h2>
+        <span class="en">Eliminating an entire PCB layer while beating 2-layer scan symmetry</span>
+        <span class="zh">24 GHz 低成本相控阵架构改进：去掉整层 PCB 并实现单层优于双层</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 2-layer R-578Y(GT) parasitic-patch baseline</span><span class="zh">起点：客户既有 R-578Y(GT) 双层寄生贴片方案</span></span>
+        <span class="case-tag-chip"><span class="en">3.34 h active · 3 brief turns</span><span class="zh">活跃 3.34 h · 3 轮极简交互</span></span>
+        <span class="case-tag-chip"><span class="en">334 steps · 194 calls · 4× 64-port arrays</span><span class="zh">334 步 · 194 次工具 · 4 套 64 口 8×8 阵</span></span>
+      </div>
+      <p>
+        <span class="en">After closing full-wave verification on the customer's 2-layer stacked-patch architecture (<code>F1</code>), the agent noted that <code>24–24.5 GHz</code> (2.1% relative bandwidth) does not require a second parasitic copper layer and prepreg lamination. It proactively designed a single-layer coplanar ring-slot patch (<code>F3</code>) and paired it with half-array mirror symmetry to cancel the E-plane scan squint introduced by the offset glass-bead coaxial feed. Four full 64-port 8×8 FADDM arrays were solved and benchmarked side by side in 3.34 hours.</span>
+        <span class="zh">在完成客户原有双层寄生贴片方案（<code>F1</code>）的全波验证后，AI 识别出 <code>24–24.5 GHz</code>（2.1% 相对带宽）不必承担双层叠片与顶层 PP 压合成本，主动设计了单层同面环缝贴片单元（<code>F3</code>），并针对单端偏置玻璃同轴引起的 E 面扫描偏斜引入半阵镜像排布。3.34 小时内完成四套 64 端口 8×8 有限阵全波横向对比，交付了成本更低且扫描更优的方案。</span>
+      </p>
+
+      <div class="fig-grid-2">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-03-array.png" alt="24 GHz 64-port 8x8 finite phased array in HFSS">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">64-port 8×8 finite array on single-layer R-578Y(GT)</span><span class="zh">64 端口 8×8 单层有限阵全波模型</span></figcaption>
+        </figure>
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage compact">
+            <img src="img/cb-03-unit.png" alt="Single-layer coplanar ring-slot F3 unit cell without parasitic layer">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">Single-layer coplanar ring-slot F3 unit (top parasitic patch &amp; PP removed)</span><span class="zh">自主提出的单层同面环缝 F3 单元（省去顶层寄生片与 PP）</span></figcaption>
+        </figure>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-03-scan-cmp.png" alt="Four-way 8x8 finite array E-plane and H-plane scan envelope comparison">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Four-way 8×8 finite-array scan envelope comparison in E-plane (left) and H-plane (right): single-layer F3 half-array mirror (red) stays within &lt; 3.0 dB scan roll-off across ±50° on all four half-planes.</span>
+          <span class="zh">四套 8×8 有限阵 E 面（左）与 H 面（右）扫描包络对比：单层 F3 半阵镜像方案（红线）全四面 ±50° 跌落均小于 3.0 dB。</span>
+        </figcaption>
+      </figure>
+
+      <div class="table-wrap" style="margin-top:18px">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th><span class="en">Metric (@ 24.25 GHz)</span><span class="zh">核心指标（@ 24.25 GHz）</span></th>
+              <th><span class="en">2-Layer F1 Uniform</span><span class="zh">双层 F1 同向</span></th>
+              <th><span class="en">2-Layer F1 Mirror</span><span class="zh">双层 F1 半阵镜像</span></th>
+              <th><span class="en">1-Layer F3 Half-Mirror (Best)</span><span class="zh">单层 F3 半阵镜像（最优）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">PCB Stackup</span><span class="zh">PCB 叠层工艺</span></td>
+              <td><span class="en">2 Cu + Top PP</span><span class="zh">2 层铜 + 顶层 PP</span></td>
+              <td><span class="en">2 Cu + Top PP</span><span class="zh">2 层铜 + 顶层 PP</span></td>
+              <td class="col-hi"><span class="en">1 Cu (Top PP eliminated)</span><span class="zh">1 层铜（省顶层 PP 降本）</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">Broadside Gain (24–24.5 GHz)</span><span class="zh">法向增益（24–24.5 GHz）</span></td>
+              <td>22.93–23.05 dBi</td>
+              <td>22.86–23.00 dBi</td>
+              <td class="col-hi"><span class="en">22.83–23.00 dBi (on par)</span><span class="zh">22.83–23.00 dBi（持平）</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">64-Port Active VSWR</span><span class="zh">64 口法向有源 VSWR</span></td>
+              <td>1.05–1.53</td>
+              <td>1.03–1.42</td>
+              <td class="col-hi"><span class="en">1.07–1.36 (100% ≤ 1.36)</span><span class="zh">1.07–1.36（全 64 口 ≤ 1.36）</span></td>
+            </tr>
+            <tr>
+              <td><span class="en">E-Plane ±45° Scan Drop</span><span class="zh">E 面 ±45° 扫描跌落</span></td>
+              <td>−3.33 / −2.28 dB</td>
+              <td>−2.59 / −2.59 dB</td>
+              <td class="col-hi">−2.20 / −2.20 dB (0.00 dB)</td>
+            </tr>
+            <tr>
+              <td><span class="en">±50° Four-Plane Envelope</span><span class="zh">±50° 四象限扫描包络</span></td>
+              <td><span class="en">&gt; 3.5 dB one side</span><span class="zh">单侧 &gt; 3.5 dB</span></td>
+              <td><span class="en">~3.5 dB at edge</span><span class="zh">边缘接近 3.5 dB</span></td>
+              <td class="col-hi"><span class="en">&lt; 3.0 dB across all 4 planes</span><span class="zh">全四面 ±50° 均 &lt; 3.0 dB</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ==================== CASE 04 ==================== -->
+    <section class="chapter" id="case-04">
+      <div class="chapter-kicker">CASE 04 · Ku 16-COL 32-PORT DUAL-POL WAVEGUIDE SLOT ARRAY (1.085M MESH)</div>
+      <h2>
+        <span class="en">Reviving a 1.085M-mesh legacy model &amp; quantifying two uncharted slot-array laws</span>
+        <span class="zh">复活 108.5 万网格烘焙工程并量化两项教科书未载物理规律</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 1.085M-mesh baked .aedt + 2 classic IEEE papers</span><span class="zh">起点：108.5 万网格烘焙工程 + 2 篇 IEEE 论文</span></span>
+        <span class="case-tag-chip"><span class="en">11.99 h across 3 phases (V + Physics + H)</span><span class="zh">三阶段共 11.99 h（V 极化 + 机理 + H 极化）</span></span>
+        <span class="case-tag-chip"><span class="en">1,919 steps · 1,148 calls · 307 expressions revived</span><span class="zh">1,919 步 · 1,148 次工具 · 回填 307 处参数</span></span>
+      </div>
+      <p>
+        <span class="en">Taking over an interleaved 16-column, 32-port dual-polarized waveguide slot array (partial H-plane folded broad-wall slots for H-pol, non-inclined narrow-wall iris slots for V-pol, <code>16.5–17.2 GHz</code>), HFSS-AI resolved three bottlenecks that had stalled manual tuning for months:</span>
+        <span class="zh">接手工程师既有的 16 列 32 端口双线极化交错波导缝隙阵（水平极化为部分 H 面折叠波导宽边缝、垂直极化为非旋转窄边隔片缝，频段 <code>16.5–17.2 GHz</code>），AI 依次攻克了卡顿数月的三个核心难点：</span>
+      </p>
+      <ol>
+        <li><span class="en"><strong>Non-destructive revival of a baked 1.085M-mesh model:</strong> The legacy <code>.aedt</code> had zero live expressions left. HFSS-AI automatically backfilled <code>307</code> parametric slot expressions from a twin template and verified full-wave slot actuation before resuming optimization.</span><span class="zh"><strong>烘焙死模型无侵入参数复活：</strong>既有 16 列 32 端口大阵的几何坐标已被 AEDT 烘焙为静态数值（表达式为 0）。AI 自动对照孪生模板精准回填 <code>307</code> 处缝长与偏置参数表达式并完成全波驱动校验。</span></li>
+        <li><span class="en"><strong>Solving why low-offset folded-WG slots never cross Im(y) = 0:</strong> Quantified that cutting a slot over the narrow ridge gap weakens ridge capacitance and injects negative background susceptance <code>b_ridge = −0.127</code>, invalidating the textbook zero-susceptance criterion. Switching to Lorentzian conductance-peak extraction plus global susceptance compensation (<code>ΔL_opt</code>) centered matching in one pass.</span><span class="zh"><strong>破解“小偏置缝 Im(y)=0 不过零”异常：</strong>定量证明窄脊隙电容削弱会引入负背景感纳 <code>b_ridge = −0.127</code>，导致传统过零谐振判据失效；改用电导洛伦兹峰提取配全局电纳平衡补偿 <code>ΔL_opt</code> 一次居中匹配。</span></li>
+        <li><span class="en"><strong>Quantifying the 2.25× center-coax conductance jump (Zone-B vs. Zone-A):</strong> Showed that the innermost slots extend into the strong-field region of the center coaxial-to-ridge transition, raising active conductance by <code>2.25×</code>. Building a dual-zone extraction library and a 6-minute 3-column surrogate enabled one-shot Taylor synthesis straight to the 1.085M-mesh full array.</span><span class="zh"><strong>发现中心同轴过渡区 2.25× 电导跳变律：</strong>定量揭示最内侧缝端头深入中心同轴强场区，有源电导为常规区（Zone-A）的 <code>2.25×</code>；建立双区提取曲线与 3 列代理阵（6 分钟/轮），一步 Taylor 综合直通百万网格整阵验证。</span></li>
+      </ol>
+
+      <div class="stat-strip">
+        <div class="stat-box">
+          <div class="stat-val pass">≤ −19.49 dB</div>
+          <div class="stat-lbl"><span class="en">H-pol full-band SLL (spec −18)</span><span class="zh">H 极化全带最差副瓣（指标 −18）</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val pass">−18.17 ~ −23.73</div>
+          <div class="stat-lbl"><span class="en">V-pol SLL dB (+4.04 dB @ 16.5G)</span><span class="zh">V 极化全带副瓣 dB（16.5G 改善 4.04 dB）</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val accent">28.73–29.30</div>
+          <div class="stat-lbl"><span class="en">Peak Gain dBi · XPD 46–52 dB</span><span class="zh">峰值增益 dBi · 交叉极化 46–52 dB</span></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val">≤ 1.99 / −26.7</div>
+          <div class="stat-lbl"><span class="en">Active VSWR / H–V Isolation (dB)</span><span class="zh">16 口有源 VSWR / 极化隔离 (dB)</span></div>
+        </div>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-04-laws.png" alt="Extracted three-parameter constitutive laws for folded-waveguide broad-wall slots">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Extracted three-parameter constitutive laws: (a) Zone-B 2.25× active conductance jump vs. Zone-A; (b) resonant slot length and mutual-coupling shift; (c) ridge-gap negative background susceptance curve <code>b_ridge(offset)</code> down to −0.127.</span>
+          <span class="zh">自主提取的三参数本构曲线：(a) Zone-B 中心缝 2.25× 有源电导跳变；(b) 谐振缝长与有源互耦频移；(c) 脊隙负背景感纳曲线 <code>b_ridge = −0.127</code>。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-04-coax.png" alt="Zone-B center-coax to ridge transition strong-field coupling closeup in HFSS">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Zone-B center 2-slot active periodic model (left) and cutaway of the center coaxial-to-ridge transition showing how inner slot ends enter the strong-field region (right).</span>
+          <span class="zh">Zone-B 中心双缝有源周期模型（左）及中心同轴—脊片过渡强场耦合特写（右），解释 2.25× 电导跳变物理机理。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-04-patterns.png" alt="Full 16-column 32-port dual-pol array XZ elevation patterns, YZ azimuth/XPD, and band summary">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">1.085M-mesh 16-column 32-port full-array verification (MaxDeltaS = 0.0190): H-pol &amp; V-pol XZ elevation patterns (top), 16.8 GHz YZ azimuth &amp; XPD (bottom left), and full-band SLL/gain summary across 16.5–17.2 GHz (bottom right). Both methods were packaged into one-shot Python synthesizers and validated on a 10 GHz X-band 8-slot redesign.</span>
+          <span class="zh">108.5 万网格 16 列 32 端口完整双极化整阵终验（MaxDeltaS = 0.0190）：H/V 极化 XZ 俯仰方向图（上）、YZ 水平面与交叉极化（左下）及 16.5–17.2 GHz 副瓣与增益汇总（右下）。两套方法已封装为一键 Python 综合工具并在 10 GHz X 波段完成跨频段验证。</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== CASE 05 ==================== -->
+    <section class="chapter" id="case-05">
+      <div class="chapter-kicker">CASE 05 · L-BAND 8×8 LHCP SATELLITE TERMINAL ARRAY</div>
+      <h2>
+        <span class="en">Refuting direct paper scaling &amp; rebuilding a 64-element stamped-Al array in 2.22 h</span>
+        <span class="zh">兼顾工艺降本的文献重构：2.22 小时交付 64 元冲压铝片整阵</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 1.525–1.6605 GHz + IEEE AWPL 2011</span><span class="zh">起点：减重降本指标 + IEEE AWPL 2011 论文</span></span>
+        <span class="case-tag-chip"><span class="en">Gen-1 3.81 h · Plan B 2.22 h (2 turns)</span><span class="zh">一代 3.81 h · 方案 B 2.22 h（仅 2 轮对话）</span></span>
+        <span class="case-tag-chip"><span class="en">1,060 steps · 546 calls (Plan B: 232)</span><span class="zh">1,060 步 · 546 次工具（方案 B 仅 232 次）</span></span>
+      </div>
+      <p>
+        <span class="en">Upfront geometric auditing proved that scaling the Chen et al. (IEEE AWPL 2011) double sequential-rotation feed directly to L-band exceeds the available subarray footprint by <code>3.4×</code>. After a mid-project customer requirement added a <code>≤ 6.2 kg</code> mass cap and lower manufacturing cost, Plan B was rebuilt in 2.22 hours: 64 stamped 1.0 mm aluminum parasitic patches grounded via M4 aluminum studs over a 6.5 mm air gap, proximity-coupled to a thin 1.0 mm domestic F4BM220 dual-level sequential-rotation feed network, and fed from the rear by an IEC 61169-16 50 Ω Type-N air coax port. Combining port de-embedding and ABCD feed synthesis allowed the 15.4-minute 64-element full-wave solve to pass every spec on the first shot.</span>
+        <span class="zh">建模前几何核算直接指出：若将 IEEE AWPL 2011 文献的双级顺序旋转微带馈网直接缩放到 L 波段，馈网占地会超出可用子阵面积 <code>3.4×</code>。当客户追加 <code>≤ 6.2 kg</code> 减重与批量降本要求后，仅用 2.22 小时（2 轮对话）完成方案 B 重构：64 块 1.0 mm 冲压铝片（中心 M4 铝螺柱锁地）+ 6.5 mm 空气层 + 1.0 mm 国产 F4BM220 双级顺序旋转近场耦合馈网 + 背面标准 50 Ω N 型空气同轴。结合端口阻抗去嵌与 ABCD 综合，含同轴的 64 单元整阵（单次 15.4 分钟）一次全波仿真即全部达标。</span>
+      </p>
+
+      <div class="table-wrap">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th><span class="en">Metric</span><span class="zh">验收指标</span></th>
+              <th><span class="en">Customer Spec</span><span class="zh">客户技术要求</span></th>
+              <th><span class="en">Gen-1 (6 mm RT5880)</span><span class="zh">一代 6 mm RT5880</span></th>
+              <th><span class="en">Final Plan B (Stamped Al + N-Coax)</span><span class="zh">终版方案 B（冲压铝片 + N 型同轴）</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="en">Outline &amp; Est. Mass</span><span class="zh">尺寸与估算总重</span></td>
+              <td>≤ 890×890 mm · ≤ 6.2 kg</td>
+              <td>950×950 mm (oversize)</td>
+              <td class="col-hi">885×885×10.5 mm · ~5.7 kg</td>
+            </tr>
+            <tr>
+              <td><span class="en">Full-Band VSWR (Unrenorm.)</span><span class="zh">全带 VSWR（不归一化）</span></td>
+              <td>≤ 1.50 (50 Ω)</td>
+              <td>1.18–1.67 (edge fail)</td>
+              <td class="col-hi">1.18–1.31 (S11 ≤ −17.53 dB)</td>
+            </tr>
+            <tr>
+              <td><span class="en">Realized LHCP Gain</span><span class="zh">左旋圆极化实现增益</span></td>
+              <td>&gt; 21.0 dBic</td>
+              <td>21.22–21.31 dBic</td>
+              <td class="col-hi">22.42–23.96 dBic (center 23.72)</td>
+            </tr>
+            <tr>
+              <td><span class="en">Boresight Axial Ratio</span><span class="zh">轴向轴比 AR</span></td>
+              <td>≤ 1.20 dB</td>
+              <td>0.64–0.84 dB</td>
+              <td class="col-hi">0.10–1.15 dB (center 0.20, 11/11)</td>
+            </tr>
+            <tr>
+              <td><span class="en">HPBW / Front-to-Back</span><span class="zh">波束宽度 / 前后比</span></td>
+              <td>~11°×11° / &gt; 40 dB</td>
+              <td>10.38°×11.00° / 46.2 dB</td>
+              <td class="col-hi">10.88°×11.04° / 59.2 dB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lband-evolution-en.png" data-src-en="img/lband-evolution-en.png" data-src-zh="img/lband-evolution-zh.png" alt="L-band 8x8 four-stage parametric scaling in HFSS">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Four-stage parametric build in HFSS: stacked element → 2×2 sequential-rotation subarray → 4×4 module with 180° S-delay lines → 64-element array with rear Type-N coax.</span>
+          <span class="zh">方案 B 四阶段逐级建模：叠层单元 → 2×2 顺序旋转子阵 → 4×4 含 180° 延时线模块 → 8×8 含背面 N 型同轴整阵。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lband-perf-en.png" data-src-en="img/lband-perf-en.png" data-src-zh="img/lband-perf-zh.png" alt="L-band 8x8 S11, VSWR, LHCP gain, axial ratio, and radiation patterns">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Full-wave verification of the 64-element coax-fed array: S11 ≤ −17.53 dB (VSWR 1.18–1.31), realized LHCP gain 22.42–23.96 dBic, boresight AR ≤ 1.15 dB (11/11 points), FBR 59.2 dB.</span>
+          <span class="zh">64 单元含背面 N 型同轴全波仿真结果：全带 S11 ≤ −17.53 dB（VSWR 1.18–1.31），实现增益 22.42–23.96 dBic，11/11 频点轴比 ≤ 1.15 dB，前后比 59.2 dB。</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== CASE 06 ==================== -->
+    <section class="chapter" id="case-06">
+      <div class="chapter-kicker">CASE 06 · 1–4 GHz ULTRA-COMPACT PCB LPDA (≤ 90×105 mm)</div>
+      <h2>
+        <span class="en">6.04-hour unattended loop: falsifying 13 bent layouts to invent swept-V F14</span>
+        <span class="zh">6.04 小时无人值守闭环：证伪 13 种传统构型后提出前掠 V 形 F14</span>
+      </h2>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">Input: 1-sentence box (≤ 90×105 mm · 1–4 GHz FR4)</span><span class="zh">起点：单句限宽指标（≤ 90×105 mm · 1–4 GHz FR4）</span></span>
+        <span class="case-tag-chip"><span class="en">6.04 h unattended (6.47 h total · 4 turns)</span><span class="zh">6.04 h 连续无人值守（总 6.47 h · 4 轮交互）</span></span>
+        <span class="case-tag-chip"><span class="en">737 steps · 320 calls · 55 solves · 14 Designs</span><span class="zh">737 步 · 320 次工具 · 55 次全波 · 14 独立构型</span></span>
+      </div>
+      <p>
+        <span class="en">On 1.6 mm FR4, a 1.0 GHz half-wave dipole arm needs ~59.3 mm, while the 90 mm board width caps perpendicular arms at ≤ 43 mm (&gt;27% compression). Over a 6.04-hour unattended loop, HFSS-AI systematically built and evaluated 13 conventional vertical miniaturization topologies (<code>F1–F13</code>: L-bends, T/C-hats, double/triple hooks, high-Z λ/4 meander stubs, 16 via locations) and mapped an irreducible <code>−8.90 dB</code> seesaw ceiling between 1.0 GHz resonance and the 1.45 GHz transition region. Pivoting away from local bends, <code>F14</code> swept all 13 dipole pairs forward by 43.8° in a strict self-similar V geometry (<code>89.5 × 104.5 mm</code>), unfolding the first arm to 59.33 mm straight length and passing <strong>61/61 points from 1.00 to 4.20 GHz</strong> (worst <code>S11 = −10.01 dB</code>, <code>VSWR ≤ 1.92</code>). Because all 14 Designs stayed intact in <code>.aedt</code>, the 13 failed vertical structures were batch-exported in 30 minutes to deliver a physical-ceiling report when requested.</span>
+        <span class="zh">1.6 mm FR4 上 1.0 GHz 半波偶极子单臂需约 59.3 mm，而 90 mm 板宽将垂直臂压死在 43 mm 以内（压缩超 27%）。在 6.04 小时无人值守运行中，AI 依次穷举 <code>F1–F13</code> 共 13 种传统垂直小型化结构（L 折弯、T/C 帽、双/三首折钩、高阻 λ/4 弯折短截线与 16 组过孔扫描），锁定了 1.0 GHz 谐振与 1.45 GHz 过渡区互相牵扯的 <code>−8.90 dB</code> 物理极限。第 14 轮彻底放弃局部折弯，提出 13 单元 43.8° 全直臂前掠 V 形严格自相似构型（<code>89.5 × 104.5 mm</code>），借斜投影把首臂自然延展至 59.33 mm，经多频自适应网格 61 频点精扫实现 <strong>1.00–4.20 GHz 共 61/61 点全部达标</strong>（最差 <code>S11 = −10.01 dB</code>，<code>VSWR ≤ 1.92</code>，无陷波）。因 14 个独立 Design 零覆写留存，客户追问传统垂直结构极限时，30 分钟即一键导出《传统垂直结构极限分析报告》。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/lpda-topologies-en.png" data-src-en="img/lpda-topologies-en.png" data-src-zh="img/lpda-topologies-zh.png" alt="Representative HFSS top views across LPDA topologies F1 to F14">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Representative HFSS layouts from the 14-topology search: F1–F13 established the −8.90 dB vertical limit; F14 unfolded the 59.33 mm straight first dipole inside 89.5 × 104.5 mm.</span>
+          <span class="zh">14 轮拓扑探索的代表性 HFSS 模型：F1–F13 系统锁定传统垂直结构 −8.90 dB 物理上限；F14 在限宽内展开 59.33 mm 纯直首臂。</span>
+        </figcaption>
+      </figure>
+
+      <div class="fig-grid-2" style="margin-top:18px">
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage">
+            <img src="img/cb-06-limit.png" alt="Worst in-band S11 across all 13 conventional vertical topologies vs F14">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">F1–F13 (39 solves) worst-case S11 ceiling (−8.90 dB) vs. F14 full-band compliance (−10.01 dB)</span><span class="zh">13 种传统垂直结构（39 次仿真）最差 S11 对比与 1.0 / 1.45 GHz 双瓶颈区</span></figcaption>
+        </figure>
+        <figure class="fig-card" style="margin:0">
+          <div class="fig-stage">
+            <img src="img/lpda-eval.png" alt="LPDA F14 full-band S11, end-fire gain, F/B ratio, and E/H patterns">
+            <span class="zoom-pill"><span class="en">Zoom</span><span class="zh">放大</span></span>
+          </div>
+          <figcaption class="fig-cap"><span class="en">F14 61-point verification: 100% pass 1.00–4.20 GHz, gain 1.79–3.67 dBi, F/B up to 10.4 dB</span><span class="zh">F14 61 频点精扫终验：全带 S11 ≤ −10.01 dB，端射增益 1.79–3.67 dBi</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ==================== CASE 07 ==================== -->
+    <section class="chapter" id="case-07">
+      <div class="chapter-kicker">CASE 07 · CROSS-SOLVER &amp; LEGACY RETROFIT CAMPAIGNS</div>
+      <h2>
+        <span class="en">24.1 GHz solar-integrated grid array (HFSS + CST) &amp; 9-frequency 3D choke-ring GNSS</span>
+        <span class="zh">特种集成与既有工程攻坚：24.1 GHz 太阳能栅格阵 &amp; 9 频点 3D 扼流圈</span>
+      </h2>
+
+      <h3><span class="en">07A · 24.1 GHz Solar-Integrated Thick-Al Grid Array (HFSS 2026 + CST 2025)</span><span class="zh">07A · 24.1 GHz 太阳电池板厚铝栅格阵（HFSS 2026 + CST 2025 跨软件闭环）</span></h3>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">4.40 h active · 6 turns · 590 steps · 301 calls · 8 topologies</span><span class="zh">活跃 4.40 h · 6 轮评审 · 590 步 · 301 工具 · 8 拓扑</span></span>
+        <span class="case-tag-chip"><span class="en">89.94% optical transparency · GaAs 17.14 dBi / 89.6% eff.</span><span class="zh">顶层透光率 89.94% · 加载 GaAs 增益 17.14 dBi / 效率 89.6%</span></span>
+      </div>
+      <p>
+        <span class="en">Tasked with radiating <code>24.1 GHz</code> above a <code>40 × 40 mm</code> 8-layer GaAs solar cell under three tight constraints (≥ 80% optical aperture transparency, 1.0 mm machinable aluminum thickness, zero-shadowing external side feed), HFSS-AI iterated 8 topologies in HFSS 2026 to optimize a suspended 3×5 fork-fed aluminum grid (<code>S11 ≤ −20.1 dB</code> on pure aluminum), then automatically drove remote CST 2025 loaded with the full 8-layer GaAs solar stack for independent cross-solver verification. Quantifying the GaAs loading drop (18.59 → 16.67 dBi, 81.5% eff.), it introduced a <code>1.2 mm</code> recessed frame that recovered realized gain to <code>17.14 dBi</code> and total efficiency to <code>89.6%</code> at <code>89.94%</code> optical transparency.</span>
+        <span class="zh">在 <code>40 × 40 mm</code> 8 层 GaAs 太阳电池板上方设计 <code>24.1 GHz</code> 高增益天线，需同时满足顶层透光率 ≥ 80%、1.0 mm 厚铝可机加工与口径外零遮光馈电。先在 HFSS 2026 迭代 8 种拓扑优化悬空厚铝 3×5 叉形馈电栅格（纯铝地板 S11 ≤ −20.1 dB），再自动驱动远端 CST 2025 加载真实 8 层 GaAs 电池板与凹槽框做独立交叉验证；对比定位电池板加载损耗（18.59 → 16.67 dBi / 81.5%）后，提出将凹槽框抬高至 <code>h = 1.2 mm</code>，将实际增益与总辐射效率拉回 <code>17.14 dBi</code> 与 <code>89.6%</code>，同时保持 <code>89.94%</code> 透光率。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-07a-solar.png?v=2" alt="24.1 GHz solar-integrated thick-Al grid array HFSS 2026 and CST 2025 cross-solver results">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Cross-solver verification (HFSS 2026.1 vs. CST 2025): (a) S11 across pure-Al and 8-layer GaAs solar-cell stacks; (b) 1.0 mm thick-Al 3×5 grid layout with 89.94% optical aperture; (c–d) E-plane and H-plane realized gain patterns.</span>
+          <span class="zh">HFSS 2026.1 与 CST 2025 跨软件验证结果：(a) 纯铝与 8 层 GaAs 加载 S11 对比；(b) 1.0 mm 厚铝 3×5 栅格布局（透光率 89.94%）；(c–d) 24.1 GHz E/H 面实际增益方向图。</span>
+        </figcaption>
+      </figure>
+
+      <h3 style="margin-top:34px"><span class="en">07B · Miniaturized 3D Choke-Ring GNSS Base (9 Frequencies + Late Radome Re-Opt)</span><span class="zh">07B · 小型化 3D 扼流圈 GNSS 底座优化（全 9 频点终验 + 加罩再优化）</span></h3>
+      <div class="case-tag-row">
+        <span class="case-tag-chip"><span class="en">9.86 h core + 3.28 h radome re-opt · 849 steps · 441 calls</span><span class="zh">主攻坚 9.86 h + 玻璃钢罩二期 3.28 h · 849 步 · 441 工具</span></span>
+        <span class="case-tag-chip"><span class="en">HFSS 2021 → 2022/2026 compatibility · 9 Direct Solver setups</span><span class="zh">跨版本内核兼容 · 全 9 频点独立 Direct Solver（MaxPasses=12）</span></span>
+      </div>
+      <p>
+        <span class="en">Keeping the existing dual-band radiator and radome strictly untouched inside <code>Ø184 × 130 mm</code>, HFSS-AI handled HFSS 2021 → 2026 solver differences via a 2022 compatibility chain and 9 independent Direct Solver setups (<code>MaxPasses = 12</code>), delivering two verified hardware options: (1) <strong>Minimal-Mod F2_Final_V12</strong> — adds a 3rd choke slot at the base bottom, passing 43/45 criteria with high-band Total FBR <code>26.29–27.48 dB</code> for low tooling cost; and (2) <strong>Autonomous CNC F3_Final_V12</strong> — an open-cup + 5 staggered radial-slot pure-lathe CNC base delivering Roll-off <code>15.38–16.06 dB</code>, <code>FBR_RHCP 28.10–30.65 dB</code>, and zenith RHCP gain <code>7.18–8.91 dBic</code>. When the client later added a fiberglass top radome, full electromagnetic impact evaluation and compensation closed in <code>3.28 h</code> (3 turns).</span>
+        <span class="zh">严格保持既有双频辐射体与天线罩不变且锁死 <code>Ø184 × 130 mm</code> 包络，规避 HFSS 2021→2026 内核差异，采用 2022 兼容链与全 9 频点独立 Setup（<code>MaxPasses = 12</code>，Direct Solver）完成双方案终验交付：其一为<strong>最小改型 F2_Final_V12</strong>（仅在原底座底部增设第 3 扼流槽，43/45 项达标，高频总前后比 <code>26.29–27.48 dB</code>，适合严控改模成本）；其二为<strong>自主 CNC 底座 F3_Final_V12</strong>（无内壁外开杯 + 5 槽错峰径向扼流纯回转体单件车削结构，Roll-off <code>15.38–16.06 dB</code>、<code>FBR_RHCP 28.10–30.65 dB</code>、天顶增益 <code>7.18–8.91 dBic</code>）。后期客户新增玻璃钢上盖后，仅用 <code>3.28 h</code>（3 轮交互）即完成电磁影响复核与补偿交付。</span>
+      </p>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-07b-choke-models.png?v=2" alt="Four-generation 3D choke-ring base evolution from legacy baseline to CNC 5-slot F3">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Four-generation 3D choke-ring base evolution inside Ø184 × 130 mm (radiator untouched): legacy baseline → Phase-1 C5 → minimal-mod 3-slot F2_Final_V12 → pure-lathe CNC 5-slot staggered F3_Final_V12.</span>
+          <span class="zh">四代 3D 扼流圈底座三维结构演进（外径 Ø184 × 总高 130 mm，辐射体不变）：初始基线 → 一期 C5 → 最小改型三槽 F2 → 纯回转体 CNC 五槽错峰底座 F3。</span>
+        </figcaption>
+      </figure>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-07b-choke-perf.png" alt="9-frequency full-wave comparison of Total FBR, RHCP Roll-off, FBR_RHCP, and zenith gain">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Nine-frequency Direct-Solver comparison (1.176–1.602 GHz, MaxPasses = 12): Total FBR (&gt;26 dB), RHCP Roll-off (&gt;12 dB), FBR_RHCP (&gt;27 dB), and zenith RHCP realized gain (≥5.8 dBic).</span>
+          <span class="zh">四代方案全 9 频点核心电性能对比（1.176–1.602 GHz，MaxPasses = 12）：总场前后比、RHCP 滚降系数、RHCP 前后比与天顶 RHCP 实际增益。</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- ==================== 08 SYNTHESIS & ROI ==================== -->
+    <section class="chapter" id="synthesis">
+      <div class="chapter-kicker">08 · CAPABILITY SYNTHESIS &amp; QUANTITATIVE TELEMETRY</div>
+      <h2>
+        <span class="en">Four verified capabilities &amp; audited time efficiency</span>
+        <span class="zh">7 大项目验证的四项核心能力与量化效能复盘</span>
+      </h2>
+      <p>
+        <span class="en">Across seven diverse antenna and array campaigns, HFSS-AI absorbed 3,700+ modeling, sweeping, debugging, and plotting actions — letting engineers concentrate on physical boundaries, manufacturing trade-offs, and final sign-off.</span>
+        <span class="zh">在 7 个不同体制的复杂电磁项目中，HFSS-AI 承担了 3,700+ 次建模、扫参、诊断与出图操作，让射频工程师将精力集中在物理边界确认、工艺成本权衡与关键节点拍板上。</span>
+      </p>
+
+      <div class="cap-grid-2">
+        <div class="cap-card">
+          <span class="mech-tag">01 · AUTONOMY</span>
+          <h3><span class="en">Multi-hour unattended persistence</span><span class="zh">长程无人自治与极低介入</span></h3>
+          <p><span class="en">K–Ka ME-dipole closed 1-prompt → 2.61 h zero-touch to 8×8; 1–4 GHz LPDA ran 6.04 h unattended across 14 topologies without context drift. AI net decision overhead was 29.0% of total wall-clock time.</span><span class="zh">K–Ka ME 偶极子阵实现单句指令 2.61 h 零干预直通 8×8；1–4 GHz LPDA 连续 6.04 h 无人值守探索 14 种构型不失忆；AI 净决策与建模仅占总耗时 29.0%。</span></p>
+        </div>
+        <div class="cap-card">
+          <span class="mech-tag">02 · ARCHITECTURE</span>
+          <h3><span class="en">Proactive structure &amp; cost improvements</span><span class="zh">主动架构优化与降本设计</span></h3>
+          <p><span class="en">Switched Starlink cell to octagonal stacked patches (−17% f₀); removed an entire PCB layer on the 24 GHz array via 1-layer ring-slot F3 (0.00 dB scan symmetry); proposed swept-V LPDA F14 and pure-lathe 5-slot choke F3.</span><span class="zh">星链阵改用八角叠层贴片降频 17%；24 GHz 阵主动省去整层顶铜与 PP，单层环缝 F3 实现 0.00 dB 扫描对称；LPDA 提出前掠 V 形 F14；扼流圈提出纯车削 5 槽底座 F3。</span></p>
+        </div>
+        <div class="cap-card">
+          <span class="mech-tag">03 · MULTI-SOLVER</span>
+          <h3><span class="en">1M-mesh legacy retrofits &amp; cross-solver reach</span><span class="zh">百万网格既有工程与跨软件/跨版本贯通</span></h3>
+          <p><span class="en">Backfilled 307 expressions inside a baked 1.085M-mesh waveguide array; ran HFSS 2026 ↔ CST 2025 GaAs cross-validation; supported HFSS 2021, 2022, 2023, and 2026 deliverables cleanly.</span><span class="zh">108.5 万网格烘焙模型无损回填 307 处参数表达式；24.1 GHz 太阳能栅格打通 HFSS 2026 与 CST 2025 双软件复核；3D 扼流圈与星链 3D Component 覆盖 HFSS 2021 / 2022 / 2023 / 2026。</span></p>
+        </div>
+        <div class="cap-card">
+          <span class="mech-tag">04 · COMPOUNDING</span>
+          <h3><span class="en">Failed runs as proof &amp; reusable Engineering Skills</span><span class="zh">失败过程留存与可复用 Skill 沉淀</span></h3>
+          <p><span class="en">Preserved F1–F13 LPDA designs produced a client limit report in 30 minutes; folded and non-inclined waveguide physics were packaged into 3 executable Engineering Skills and Python one-shot synthesizers tested across bands.</span><span class="zh">留存的 13 个 LPDA 历史 Design 半小时导出客户极限论证报告；折叠/非旋转波导缝隙物理规律沉淀为 3 套生产级 Engineering Skill 与 Python 一步综合器，已在跨频段设计中验证。</span></p>
+        </div>
+      </div>
+
+      <figure class="fig-card">
+        <div class="fig-stage">
+          <img src="img/cb-telemetry-en.png" data-src-en="img/cb-telemetry-en.png" data-src-zh="img/cb-telemetry-zh.png" alt="Audited tool-call intensity across 7 campaigns and end-to-end autonomous time split">
+          <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
+        </div>
+        <figcaption class="fig-cap">
+          <span class="en">Audited session telemetry: (a) autonomous tool-call intensity and human touchpoints across all 7 campaigns; (b) K–Ka 8×8 end-to-end wall-clock breakdown — 60.7% HFSS full-wave compute, 29.0% autonomous design/modeling/reporting, 10.3% remote queue self-healing.</span>
+          <span class="zh">真实会话遥测复盘：(a) 7 大复杂项目自主工具调用强度与人工介入轮次；(b) K–Ka 8×8 全自主端到端耗时拆解——60.7% 用于 HFSS 全波求解与后处理，29.0% 用于 AI 自主建模决策与写报告，10.3% 用于远端队列自愈排查。</span>
+        </figcaption>
+      </figure>
+
+      <div class="callout pass" style="margin-top:24px">
+        <strong><span class="en">Benchmark HFSS-AI on your own antenna spec</span><span class="zh">欢迎携带真实天线指标申请免费试用</span></strong>
+        <span class="en">Have a recent IEEE paper, a tight envelope specification, or a complex legacy <code>.aedt</code> array you want evaluated? Submit your requirements via our <a href="index.html#trial"><strong>Free Email Trial section →</strong></a>. Need the full EN/ZH Casebook PDF? Email <a href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20Request%20Flagship%20Casebook%20PDF"><strong>woodybuendia@gmail.com</strong></a> to request a copy.</span>
+        <span class="zh">如果你手头有前沿论文复现、极限包络指标或卡壳的既有 <code>.aedt</code> 工程，欢迎通过 <a href="index.html#trial"><strong>首页免费试用入口 →</strong></a> 提交需求。如需中英文完整案例集 PDF，请发邮件至 <a href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20%E7%B4%A2%E5%8F%96%E5%A4%8D%E6%9D%82%E5%A4%A9%E7%BA%BF%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E9%9B%86%20PDF"><strong>woodybuendia@gmail.com</strong></a> 索取。</span>
+      </div>
+    </section>
+  </article>
+
+  <!-- RIGHT STICKY TOC -->
+  <aside class="guide-toc" aria-label="On this page">
+    <p class="toc-title"><span class="en">On this page</span><span class="zh">本页目录</span></p>
+    <ul class="toc-list">
+      <li><a href="#ledger" class="active"><span class="en">00 · Telemetry Ledger</span><span class="zh">00 · 实战总账</span></a></li>
+      <li><a href="#case-01"><span class="en">01 · Starlink Ku 8×8</span><span class="zh">01 · 星链式 Ku 阵</span></a></li>
+      <li><a href="#case-02"><span class="en">02 · K–Ka ME-Dipole</span><span class="zh">02 · K–Ka 偶极子阵</span></a></li>
+      <li><a href="#case-03"><span class="en">03 · 24G 1-Layer 8×8</span><span class="zh">03 · 24G 单层阵</span></a></li>
+      <li><a href="#case-04"><span class="en">04 · Ku Dual-Pol WG</span><span class="zh">04 · Ku 双极化波导阵</span></a></li>
+      <li><a href="#case-05"><span class="en">05 · L-Band 8×8</span><span class="zh">05 · L 波段卫星阵</span></a></li>
+      <li><a href="#case-06"><span class="en">06 · 1–4 GHz LPDA</span><span class="zh">06 · 小型化 LPDA</span></a></li>
+      <li><a href="#case-07"><span class="en">07 · Solar &amp; 3D Choke</span><span class="zh">07 · 太阳能与扼流圈</span></a></li>
+      <li><a href="#synthesis"><span class="en">08 · Capabilities &amp; ROI</span><span class="zh">08 · 能力与复盘</span></a></li>
+    </ul>
+
+    <div class="toc-progress">
+      <div class="toc-bar-track"><div id="toc-bar-fill" class="toc-bar-fill"></div></div>
+      <div id="toc-pct" class="toc-pct">0%</div>
+    </div>
+  </aside>
+</div>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="padding-top:0">
+      <span>© 2026 WoodyBuendia · <a href="index.html" style="color:#cbd5e1;text-decoration:none">woodybuendia.site</a></span>
+      <span><a href="index.html#trial" style="color:#38bdf8;text-decoration:none"><span class="en">Request a Trial →</span><span class="zh">申请免费试用 →</span></a></span>
+    </div>
+  </div>
+</footer>
+
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+  <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Close">×</button>
+  <div class="lightbox-inner">
+    <div class="lightbox-img-wrap"><img id="lightbox-img" src="" alt=""></div>
+    <div id="lightbox-cap" class="lightbox-cap"></div>
+  </div>
+</div>
+
+<button id="back-top" class="back-top" type="button" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/site.js"></script>
+</body>
+</html>

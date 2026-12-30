@@ -229,6 +229,7 @@
       '<div class="field"><label>总价（元）</label><input id="q-total" type="number" min="1" value="' + initTotal + '" required></div>' +
       '<div class="field"><label>启动款 / 预付款（元）</label><input id="q-deposit" type="number" min="1" value="' + initDeposit + '" required></div>' +
       '<div class="field full"><label>工程师预审意见与工期说明（客户查单页可见）</label><textarea id="q-notes" style="min-height:76px" placeholder="例如：经核查口径与频段物理可行，定级 L2，预计 2–3 天交付全波模型与报告。">' + esc(o.quote_notes || "") + "</textarea></div>" +
+      '<div class="field full"><label class="terms-check" style="padding:8px 12px"><input id="q-override" type="checkbox"><span>允许低于档位参考底价（用于特价优惠或 1 元全流程测试单）</span></label></div>' +
       '<div class="field full"><div class="form-actions"><button type="submit" class="btn btn-primary">发布报价并同步官网</button><span id="q-calc-hint" style="font-size:13px;color:var(--muted)"></span></div></div>' +
       "</form>" +
       '<div id="reply-draft" class="reply-draft"><strong>报价已同步官网！可一键复制下方文案回复客户邮箱：</strong><pre id="reply-draft-text"></pre><button type="button" id="copy-reply-btn" class="btn btn-primary">复制回复文案</button></div>' +
@@ -329,7 +330,8 @@
           payment_mode: qMode.value,
           total_price_cny: Number(qTotal.value),
           deposit_cny: Number(qDeposit.value),
-          quote_notes: document.getElementById("q-notes").value.trim()
+          quote_notes: document.getElementById("q-notes").value.trim(),
+          allow_override: document.getElementById("q-override").checked
         };
         var res = await adminFetch("/api/admin/orders/" + encodeURIComponent(o.order_no) + "/quote", { method: "POST", body: payload });
         showMsg("报价已发布并同步到官网查单页（" + res.confirmed_tier + " · ¥" + res.total_price_cny + "）。", false);

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Service Order · HFSS-AI Antenna Design &amp; Full-Wave Simulation</title>
+<meta name="description" content="Submit paid HFSS-AI custom antenna design and full-wave simulation requests with free engineering pre-review, transparent L1–L4 tier pricing, and real-time order tracking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/order.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onHfssTurnstileLoad&render=explicit" async defer></script>
+</head>
+<body data-lang="zh">
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+          <path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M5.2 5.2a9.6 9.6 0 0 0 0 13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/>
+        </svg>
+      </span>
+      <span>HFSS-AI</span>
+      <span class="brand-tag en">ANSYS HFSS</span>
+      <span class="brand-tag zh">全波仿真平台</span>
+    </a>
+
+    <nav class="main-nav" aria-label="Primary">
+      <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+      <a href="casebook.html"><span class="en">Casebook</span><span class="zh">实战案例集</span></a>
+      <a href="order.html" class="active"><span class="en">Order</span><span class="zh">自助下单</span></a>
+      <a href="index.html#cases"><span class="en">Cases</span><span class="zh">仿真展示</span></a>
+      <a href="index.html#faq"><span class="en">FAQ</span><span class="zh">常见问题</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener">
+        <span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span>
+      </a>
+      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+
+      <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light / dark">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button id="lang-en" type="button" aria-pressed="false">EN</button>
+        <button id="lang-zh" type="button" aria-pressed="true">中文</button>
+      </div>
+
+      <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" type="button" aria-label="Menu" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-drawer" class="mobile-drawer">
+    <a href="index.html"><span class="en">Overview</span><span class="zh">首页</span></a>
+    <a href="casebook.html"><span class="en">Flagship Casebook (7 Cases)</span><span class="zh">复杂天线实战案例集（7 大案例）</span></a>
+    <a href="order.html"><span class="en">Self-Service Order</span><span class="zh">自助下单与查单</span></a>
+    <a href="index.html#faq"><span class="en">FAQ</span><span class="zh">常见问题</span></a>
+    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
+    <a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</header>
+
+<main>
+  <section class="order-hero">
+    <div class="container">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span class="en">Paid Full-Wave Simulation · Free Pre-Review &amp; Tier Grading · 24/7 Cloud Queue</span>
+        <span class="zh">付费全波仿真定制 · 免费前期预审定级 · 24 小时云端接单</span>
+      </div>
+      <div class="order-hero-top">
+        <div>
+          <h1>
+            <span class="en">Self-Service Antenna Design <span class="accent">Order Portal</span></span>
+            <span class="zh">HFSS-AI 天线仿真<span class="accent">自助下单系统</span></span>
+          </h1>
+          <p class="order-hero-sub">
+            <span class="en">Submit antenna specifications online at any time (paid engineering service only; free pre-review and physical feasibility check before any payment). Powered by ANSYS HFSS full-wave simulation.</span>
+            <span class="zh">支持随时离线提交天线指标，免费进行物理可行性预审与 L1–L4 档位定级，确认报价与付款后再启动本地 ANSYS HFSS 全波建模与优化。本自助系统仅受理付费工程单（不含免费试用）。</span>
+          </p>
+        </div>
+
+        <div class="portal-tabs" role="tablist">
+          <button type="button" class="portal-tab active" data-portal-tab="pane-submit">
+            <span class="en">New Order</span>
+            <span class="zh">提交新需求</span>
+          </button>
+          <button type="button" class="portal-tab" data-portal-tab="pane-track">
+            <span class="en">Track &amp; Pay</span>
+            <span class="zh">查单与付款</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANE 1: PRICING + NEW ORDER ==================== -->
+  <section id="pane-submit" class="portal-pane active">
+    <div class="container">
+      <p class="sec-kicker"><span class="bar"></span><span class="en">01 · TRANSPARENT PRICING TIERS</span><span class="zh">01 · 四档公开参考价（点击卡片可选定档位）</span></p>
+
+      <div class="tier-grid">
+        <button type="button" class="tier-card" data-tier="L1">
+          <div class="tier-head">
+            <span class="tier-code">L1</span>
+            <span class="tier-price">¥300–600</span>
+          </div>
+          <h3 class="tier-name">
+            <span class="en">Standard Single-Layer / Basic Element</span>
+            <span class="zh">标准单层 / 常规单元</span>
+          </h3>
+          <p class="tier-desc">
+            <span class="en">Single-layer patch, standard dipole, monopole, conventional horn, and basic single-band elements.</span>
+            <span class="zh">单层贴片、常规偶极子、单极子、标准喇叭等常规结构。</span>
+          </p>
+          <div class="tier-rule">
+            <span class="en">Full payment after free pre-review confirmation.</span>
+            <span class="zh">免费预审确认后全款启动。</span>
+          </div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="L2">
+          <div class="tier-head">
+            <span class="tier-code">L2</span>
+            <span class="tier-price">¥800–1,800</span>
+          </div>
+          <h3 class="tier-name">
+            <span class="en">Wideband / CP / Multi-Layer Element</span>
+            <span class="zh">宽带 / 圆极化 / 多层单元</span>
+          </h3>
+          <p class="tier-desc">
+            <span class="en">Aperture-coupled or stacked patches, circular polarization, multi-band or compact wideband designs.</span>
+            <span class="zh">含耦合贴片、多层叠层、单圆极化、多频段等中阶结构。</span>
+          </p>
+          <div class="tier-rule">
+            <span class="en">Full payment or 50% upfront deposit; balance after desensitized curve verification.</span>
+            <span class="zh">可一次全款或 50% 预付，脱敏曲线确认后付尾款。</span>
+          </div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="L3">
+          <div class="tier-head">
+            <span class="tier-code">L3</span>
+            <span class="tier-price">¥1,800–3,500</span>
+          </div>
+          <h3 class="tier-name">
+            <span class="en">Wide-Scan Phased-Array Unit / Redesign</span>
+            <span class="zh">宽角相控阵周期单元 / 论文专利改型</span>
+          </h3>
+          <p class="tier-desc">
+            <span class="en">Multi-layer dual-pol or CP unit cells requiring active VSWR &amp; AR verification across wide scan angles, or paper/patent retuning.</span>
+            <span class="zh">多层双极化或圆极化、需验证多角度扫描驻波与轴比，或论文/专利复现改频。</span>
+          </p>
+          <div class="tier-rule">
+            <span class="en">Mandatory 30%–50% deposit (≥ ¥500); desensitized scan curves before balance &amp; model release. Token floor applies.</span>
+            <span class="zh">强制 30%–50% 预付款（不低于 500 元），脱敏验收曲线后付尾款交模型；适用 Token 兜底条款。</span>
+          </div>
+        </button>
+
+        <button type="button" class="tier-card" data-tier="L4">
+          <div class="tier-head">
+            <span class="tier-code">L4</span>
+            <span class="tier-price"><span class="en">¥5,000+</span><span class="zh">¥5,000 起</span></span>
+          </div>
+          <h3 class="tier-name">
+            <span class="en">Finite Array / Feed Network / Radome</span>
+            <span class="zh">有限大阵列 / 复杂外壳或馈电网络</span>
+          </h3>
+          <p class="tier-desc">
+            <span class="en">Large finite arrays (DDM/full-wave), corporate feed networks, waveguide slot arrays, or radome/platform co-simulation.</span>
+            <span class="zh">超出标准 AI 自助范围的有限大阵列耦合、复杂功分馈网或整机外壳联合仿真。</span>
+          </p>
+          <div class="tier-rule">
+            <span class="en">Custom quote billed in milestones by sub-task. Token floor applies.</span>
+            <span class="zh">按子任务拆阶段单议收款；适用 Token 兜底条款。</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="clause-box">
+        <span class="clause-badge"><span class="en">L3 / L4 CLAUSE</span><span class="zh">Token 兜底条款</span></span>
+        <div>
+          <span class="zh"><strong>预审报价固定条款：</strong>对于 L3/L4 级高复杂度任务，预付款作为算力与 Token 启动费不退；若仿真因物理约束确实无法同时满足所有指标，交付最接近指标的当前最优方案与瓶颈分析报告，免收尾款。</span>
+          <span class="en"><strong>Fixed L3/L4 Clause:</strong> For high-complexity L3/L4 tasks, the upfront deposit covers compute and token startup costs and is non-refundable. If physical aperture or electromagnetic constraints prevent meeting all targets simultaneously, the best achievable full-wave design and a quantitative bottleneck report are delivered with the remaining balance waived.</span>
+        </div>
+      </div>
+
+      <!-- Receipt shown right after submission -->
+      <div id="receipt-card" class="receipt-card">
+        <h3 style="margin:0 0 6px;color:var(--pass)">
+          <span class="zh">订单已提交成功！请立即保存您的单号与专属查询码</span>
+          <span class="en">Order Submitted! Save Your Order No &amp; Access Token Immediately</span>
+        </h3>
+        <p style="margin:0;font-size:13.8px;color:var(--ink-2)">
+          <span class="zh">云端仅保存查询码哈希值，关闭页面后无法找回。免费预审定级完成后，您将凭下方单号与查询码查看报价、付款并下载验收成果。</span>
+          <span class="en">Only a cryptographic hash of your token is stored on the server. Save this link now to check your quote, report payment, and download deliverables.</span>
+        </p>
+        <div class="receipt-grid">
+          <div class="receipt-kv"><div class="k"><span class="zh">订单号</span><span class="en">Order No</span></div><div class="v" id="r-order-no">-</div></div>
+          <div class="receipt-kv"><div class="k"><span class="zh">专属查询码</span><span class="en">Access Token</span></div><div class="v" id="r-token">-</div></div>
+          <div class="receipt-kv" style="grid-column:1 / -1"><div class="k"><span class="zh">一键查单链接</span><span class="en">Direct Tracking URL</span></div><div class="v" id="r-url">-</div></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="r-open-tracker"><span class="zh">立即进入查单页</span><span class="en">Open Order Tracker</span></button>
+          <button type="button" class="btn btn-secondary" id="r-copy-link"><span class="zh">复制单号与专属链接</span><span class="en">Copy Order &amp; Link</span></button>
+        </div>
+      </div>
+
+      <div class="order-layout">
+        <div id="order-form-card" class="panel-card">
+          <h2 class="panel-title">
+            <span class="zh">填写天线设计需求单</span>
+            <span class="en">Submit Antenna Design Specification</span>
+          </h2>
+          <p class="panel-lead">
+            <span class="zh">无需注册账号，提交后立即获得专属单号与查单链接。信息越具体，预审定级与报价越准确。</span>
+            <span class="en">No account registration required. You will receive a private order ID and tracking link immediately upon submission.</span>
+          </p>
+
+          <form id="order-form" class="form-grid">
+            <div class="field">
+              <label for="f-name"><span class="zh">联系人称呼</span><span class="en">Your Name</span><span class="req-star">*</span></label>
+              <input id="f-name" type="text" required maxlength="80" placeholder="例如：张工 / Alex">
+            </div>
+            <div class="field">
+              <label for="f-email"><span class="zh">联系邮箱</span><span class="en">Email</span><span class="req-star">*</span></label>
+              <input id="f-email" type="email" required maxlength="160" placeholder="name@company.com">
+            </div>
+            <div class="field">
+              <label for="f-org"><span class="zh">单位 / 学校（选填）</span><span class="en">Organization (Optional)</span></label>
+              <input id="f-org" type="text" maxlength="120" placeholder="例如：XX 通信研究所 / XX 大学">
+            </div>
+            <div class="field">
+              <label for="f-contact"><span class="zh">微信或电话（选填，便于沟通细节）</span><span class="en">WeChat / Phone (Optional)</span></label>
+              <input id="f-contact" type="text" maxlength="80" placeholder="便于复杂项目沟通技术细节">
+            </div>
+
+            <div class="form-divider"><span class="zh">技术指标与参考档位</span><span class="en">RF Specifications &amp; Reference Tier</span></div>
+
+            <div class="field">
+              <label for="f-tier"><span class="zh">参考复杂度档位</span><span class="en">Reference Tier</span></label>
+              <select id="f-tier">
+                <option value="UNSURE">暂不确定，交由免费预审定级 / Unsure (Grade in Pre-Review)</option>
+                <option value="L1">L1 · 标准单层/常规单元（300–600 元）</option>
+                <option value="L2">L2 · 宽带/圆极化/多层单元（800–1,800 元）</option>
+                <option value="L3">L3 · 宽角相控阵周期单元/论文专利改型（1,800–3,500 元）</option>
+                <option value="L4">L4 · 有限大阵列/复杂外壳或馈网（5,000 元起单议）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-band"><span class="zh">工作频段</span><span class="en">Frequency Band</span><span class="req-star">*</span></label>
+              <input id="f-band" type="text" required maxlength="120" placeholder="例如：10.7–12.75 GHz / 24–24.25 GHz">
+            </div>
+            <div class="field full">
+              <label for="f-antenna"><span class="zh">天线类型 / 预期结构</span><span class="en">Antenna Type / Target Topology</span><span class="req-star">*</span></label>
+              <input id="f-antenna" type="text" required maxlength="120" placeholder="例如：Ku 波段双极化宽角扫描叠层贴片单元 / 单层微带梳状阵">
+            </div>
+
+            <div class="field">
+              <label for="f-gain"><span class="zh">增益要求（选填）</span><span class="en">Gain Target (Optional)</span></label>
+              <input id="f-gain" type="text" maxlength="60" placeholder="例如：≥ 6 dBi / 8×8 ≥ 22 dBic">
+            </div>
+            <div class="field">
+              <label for="f-vswr"><span class="zh">回波损耗 S11 / 驻波 VSWR</span><span class="en">S11 / VSWR Target</span></label>
+              <input id="f-vswr" type="text" maxlength="60" placeholder="例如：S11 ≤ -10 dB / Active VSWR ≤ 2.0">
+            </div>
+            <div class="field">
+              <label for="f-pol"><span class="zh">极化方式</span><span class="en">Polarization</span></label>
+              <input id="f-pol" type="text" maxlength="60" placeholder="例如：单线极化 / 双线极化 / RHCP">
+            </div>
+            <div class="field">
+              <label for="f-ar"><span class="zh">轴比要求（圆极化填写）</span><span class="en">Axial Ratio (if CP)</span></label>
+              <input id="f-ar" type="text" maxlength="60" placeholder="例如：法向 ≤ 1.5 dB，±45° ≤ 3 dB">
+            </div>
+            <div class="field">
+              <label for="f-scan"><span class="zh">扫描角度（相控阵填写）</span><span class="en">Scan Range (if Phased Array)</span></label>
+              <input id="f-scan" type="text" maxlength="60" placeholder="例如：±60° E/H 面">
+            </div>
+            <div class="field">
+              <label for="f-size"><span class="zh">外形 / 厚度 / 晶胞尺寸限制</span><span class="en">Size / Profile / Lattice Limit</span></label>
+              <input id="f-size" type="text" maxlength="100" placeholder="例如：总厚度 ≤ 4 mm，间距 ≤ 0.5λ">
+            </div>
+            <div class="field">
+              <label for="f-sub"><span class="zh">基板材料 / 工艺偏好</span><span class="en">Substrate / Process</span></label>
+              <input id="f-sub" type="text" maxlength="120" placeholder="例如：Rogers RO4350B / FR4 / 全金属 CNC">
+            </div>
+            <div class="field">
+              <label for="f-deliv"><span class="zh">期望交付物</span><span class="en">Expected Deliverables</span></label>
+              <input id="f-deliv" type="text" maxlength="200" placeholder="例如：参数化 .aedt 工程 + Word 全波仿真报告">
+            </div>
+            <div class="field full">
+              <label for="f-url"><span class="zh">参考论文 DOI / 资料网盘链接（选填）</span><span class="en">Reference DOI / Cloud File Link (Optional)</span></label>
+              <input id="f-url" type="text" maxlength="500" placeholder="可粘贴论文 DOI、草图网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）">
+            </div>
+            <div class="field full">
+              <label for="f-reqs"><span class="zh">详细需求与硬性约束说明</span><span class="en">Detailed Requirements &amp; Hard Constraints</span><span class="req-star">*</span></label>
+              <textarea id="f-reqs" required maxlength="4000" placeholder="请说明核心验收指标、不可更改的结构边界、工期要求或参考专利/论文要点（至少 10 字）。"></textarea>
+            </div>
+
+            <div class="field full">
+              <label class="terms-check">
+                <input id="f-agree" type="checkbox" required>
+                <span>
+                  <span class="zh">我已确认本自助下单仅提供付费工程服务（不含免费试用），了解 L1–L4 阶梯报价底线，并同意 <strong>L3/L4 级任务预付款作为算力与 Token 启动费不退；若因物理极限确实无法同时满足所有指标，交付当前最优方案与瓶颈分析报告并免收尾款</strong>。</span>
+                  <span class="en">I acknowledge that this portal is for paid engineering orders only (no free trials), agree to L1–L4 tier grading, and accept the <strong>L3/L4 Token floor clause (upfront deposit is non-refundable; remaining balance is waived with best-effort design &amp; bottleneck report if physical limits prevent hitting every target simultaneously)</strong>.</span>
+                </span>
+              </label>
+            </div>
+
+            <div class="field full">
+              <div class="turnstile-wrap">
+                <div id="turnstile-container"></div>
+              </div>
+              <span class="field-hint"><span class="zh">由 Cloudflare Turnstile 提供无感防刷验证。</span><span class="en">Protected by Cloudflare Turnstile anti-abuse verification.</span></span>
+            </div>
+
+            <div class="field full">
+              <div id="form-error" class="status-msg error"></div>
+              <div class="form-actions">
+                <button type="submit" id="submit-order-btn" class="btn btn-primary">
+                  <span class="zh">提交需求，进入免费预审 →</span>
+                  <span class="en">Submit for Free Pre-Review →</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <aside class="side-card">
+          <div>
+            <h3 style="margin:0 0 6px;font-size:16px"><span class="zh">自助下单完整流程</span><span class="en">How It Works</span></h3>
+            <p style="margin:0;font-size:13.5px;color:var(--muted)"><span class="zh">云端 24 小时接单，本地工作站主动拉取执行 ANSYS HFSS 全波求解。</span><span class="en">24/7 cloud intake with local workstation ANSYS HFSS full-wave execution.</span></p>
+          </div>
+          <ol class="flow-steps">
+            <li><span class="step-num">1</span><div><strong><span class="zh">在线提单领查询码</span><span class="en">Submit &amp; Save Token</span></strong><br><span class="zh">提交指标，立即生成订单号与专属查询链接。</span><span class="en">Get your private Order ID &amp; tracking URL immediately.</span></div></li>
+            <li><span class="step-num">2</span><div><strong><span class="zh">免费预审与定级报价</span><span class="en">Free Pre-Review &amp; Quote</span></strong><br><span class="zh">核查物理口径上限与可行性，按 L1–L4 给出明确总价与预付款比例。</span><span class="en">We verify physical feasibility and issue an L1–L4 fixed quote.</span></div></li>
+            <li><span class="step-num">3</span><div><strong><span class="zh">扫码备注单号启动</span><span class="en">Deposit &amp; Launch</span></strong><br><span class="zh">在查单页付款并备注单号，核账后立即启动 HFSS-AI 全波建模与优化。</span><span class="en">Pay with Order ID memo; full-wave HFSS optimization starts once verified.</span></div></li>
+            <li><span class="step-num">4</span><div><strong><span class="zh">脱敏验收与交付</span><span class="en">Verify &amp; Deliver</span></strong><br><span class="zh">分期单先看脱敏全波曲线确认达标，结清尾款后交付工程与 Word 报告。</span><span class="en">Inspect desensitized full-wave curves, settle balance, and download deliverables.</span></div></li>
+          </ol>
+
+          <div id="api-status-pill" class="api-pill">
+            <span class="api-dot"></span>
+            <span id="api-status-text">Checking Cloudflare API...</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANE 2: TRACK ORDER & PAYMENT ==================== -->
+  <section id="pane-track" class="portal-pane">
+    <div class="container">
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <span class="zh">订单进度查询、付款核账与交付下载</span>
+          <span class="en">Order Status, Payment Notification &amp; Deliverables</span>
+        </h2>
+        <p class="panel-lead">
+          <span class="zh">输入下单时保存的订单号与专属查询码，即可实时查看预审报价、提交转账核账信息、核对脱敏曲线及下载最终成果。</span>
+          <span class="en">Enter your Order No and Access Token to view your confirmed quote, submit payment details, verify preview curves, and download final deliverables.</span>
+        </p>
+
+        <form id="lookup-form" class="lookup-bar">
+          <div class="field">
+            <label for="q-order-no"><span class="zh">订单号</span><span class="en">Order No</span></label>
+            <input id="q-order-no" type="text" required placeholder="HFSS-20261230-XXXXXX">
+          </div>
+          <div class="field">
+            <label for="q-token"><span class="zh">专属查询码</span><span class="en">Access Token</span></label>
+            <input id="q-token" type="text" required placeholder="下单时生成的 48 位查询码">
+          </div>
+          <button type="submit" class="btn btn-primary" style="height:44px">
+            <span class="zh">查询订单</span>
+            <span class="en">Check Order</span>
+          </button>
+        </form>
+
+        <div id="recent-orders-wrap" class="recent-chips"></div>
+        <div id="track-error" class="status-msg error" style="margin-top:14px"></div>
+      </div>
+
+      <div id="order-detail" class="order-detail"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+          </span>
+          <span>HFSS-AI</span>
+        </div>
+        <p style="margin:0;max-width:360px;line-height:1.65">
+          <span class="en">AI-driven antenna design and full-wave optimization platform for ANSYS HFSS. Maintained by WoodyBuendia.</span>
+          <span class="zh">AI 驱动的 ANSYS HFSS 天线设计与全波优化平台。由 WoodyBuendia 开发与维护。</span>
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4><span class="en">Portal</span><span class="zh">导航</span></h4>
+        <ul>
+          <li><a href="index.html"><span class="en">Overview</span><span class="zh">首页简介</span></a></li>
+          <li><a href="casebook.html"><span class="en">Flagship Casebook (7 Cases)</span><span class="zh">复杂天线实战案例集（7 大案例）</span></a></li>
+          <li><a href="order.html"><span class="en">Self-Service Order</span><span class="zh">自助下单与查单</span></a></li>
+          <li><a href="index.html#faq"><span class="en">FAQ</span><span class="zh">常见问题</span></a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4><span class="en">Links</span><span class="zh">相关链接</span></h4>
+        <ul>
+          <li><a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub · HFSS-AI ↗</a></li>
+          <li><a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Previous Blog ↗</span><span class="zh">旧博客归档 ↗</span></a></li>
+          <li><a href="mailto:woodybuendia@gmail.com">woodybuendia@gmail.com</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2026 WoodyBuendia · woodybuendia.site</span>
+      <span><span class="en">Paid engineering simulation portal · ANSYS and HFSS are trademarks of ANSYS, Inc.</span><span class="zh">付费全波仿真自助下单入口 · ANSYS 与 HFSS 为 ANSYS, Inc. 商标。</span></span>
+    </div>
+  </div>
+</footer>
+
+<button id="back-top" class="back-top" type="button" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-7 7 7-7 7 7"/></svg>
+</button>
+
+<script src="assets/site.js"></script>
+<script src="assets/order.js"></script>
+</body>
+</html>

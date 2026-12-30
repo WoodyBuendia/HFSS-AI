@@ -1,0 +1,638 @@
+(function () {
+  var API_CANDIDATES = [
+    "https://api.woodybuendia.site",
+    "https://hfss-order-api.woodybuendia.workers.dev"
+  ];
+  var TURNSTILE_SITEKEY = "0x4AAAAAAHI9JZGdjxx2Oauo";
+  var PAYMENT_QR = {
+    wechat: "img/pay-wechat.png",
+    alipay: "img/pay-alipay.jpg"
+  };
+
+  var activeApiBase = API_CANDIDATES[1];
+  var apiInfo = { ok: false, r2_enabled: false, turnstile_enabled: true };
+  var currentOrder = null;
+  var currentToken = "";
+  var turnstileToken = "";
+  var turnstileWidgetId = null;
+
+  function isZh() {
+    return document.body.getAttribute("data-lang") === "zh";
+  }
+
+  function t(zhText, enText) {
+    return isZh() ? zhText : enText;
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return "-";
+    try {
+      var d = new Date(iso);
+      return d.toLocaleString(isZh() ? "zh-CN" : "en-US", { hour12: false });
+    } catch (e) {
+      return iso;
+    }
+  }
+
+  /* ---------- API Endpoint Discovery ---------- */
+  async function probeEndpoint(base) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 3000);
+    try {
+      var res = await fetch(base + "/api/health", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      var data = await res.json();
+      if (data && data.ok) return { base: base, info: data };
+    } catch (e) {
+      clearTimeout(timer);
+    }
+    return null;
+  }
+
+  async function detectApi() {
+    var pill = document.getElementById("api-status-pill");
+    var label = document.getElementById("api-status-text");
+    for (var i = 0; i < API_CANDIDATES.length; i++) {
+      var hit = await probeEndpoint(API_CANDIDATES[i]);
+      if (hit) {
+        activeApiBase = hit.base;
+        apiInfo = hit.info;
+        if (pill) {
+          pill.classList.remove("offline");
+          pill.classList.add("online");
+        }
+        if (label) {
+          var host = activeApiBase.replace(/^https?:\/\//, "");
+          label.textContent = "Cloudflare API · " + host;
+        }
+        return;
+      }
+    }
+    if (pill) {
+      pill.classList.remove("online");
+      pill.classList.add("offline");
+    }
+    if (label) {
+      label.textContent = t("云端接口暂未连通（请检查网络）", "Cloud API unreachable (check network)");
+    }
+  }
+
+  async function apiFetch(path, options) {
+    var resp = await fetch(activeApiBase + path, options || {});
+    var data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok) {
+      throw new Error(data.error || ("HTTP " + resp.status));
+    }
+    return data;
+  }
+
+  /* ---------- Portal Tab Switcher ---------- */
+  function switchPortalTab(tabId) {
+    document.querySelectorAll(".portal-tab").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-portal-tab") === tabId);
+    });
+    document.querySelectorAll(".portal-pane").forEach(function (p) {
+      p.classList.toggle("active", p.id === tabId);
+    });
+  }
+
+  document.querySelectorAll(".portal-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      switchPortalTab(btn.getAttribute("data-portal-tab"));
+    });
+  });
+
+  /* ---------- Interactive Tier Cards ---------- */
+  var tierSelect = document.getElementById("f-tier");
+  function syncTierCards(val) {
+    document.querySelectorAll(".tier-card").forEach(function (card) {
+      card.classList.toggle("selected", card.getAttribute("data-tier") === val);
+    });
+  }
+  document.querySelectorAll(".tier-card").forEach(function (card) {
+    card.addEventListener("click", function () {
+      var code = card.getAttribute("data-tier");
+      if (tierSelect) tierSelect.value = code;
+      syncTierCards(code);
+      var formEl = document.getElementById("order-form-card");
+      if (formEl) formEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  if (tierSelect) {
+    tierSelect.addEventListener("change", function () { syncTierCards(tierSelect.value); });
+  }
+
+  /* ---------- Turnstile Initialization ---------- */
+  window.onHfssTurnstileLoad = function () {
+    var container = document.getElementById("turnstile-container");
+    if (!container || !window.turnstile) return;
+    var theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    turnstileWidgetId = window.turnstile.render(container, {
+      sitekey: TURNSTILE_SITEKEY,
+      theme: theme,
+      callback: function (tok) { turnstileToken = tok; },
+      "expired-callback": function () { turnstileToken = ""; },
+      "error-callback": function () { turnstileToken = ""; }
+    });
+  };
+
+  /* ---------- Local Recent Orders (convenience only) ---------- */
+  var STORAGE_KEY = "hfss-ai-recent-orders";
+  function loadRecentOrders() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveRecentOrder(orderNo, token) {
+    try {
+      var arr = loadRecentOrders().filter(function (x) { return x.order_no !== orderNo; });
+      arr.unshift({ order_no: orderNo, token: token, saved_at: new Date().toISOString() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(0, 6)));
+      renderRecentChips();
+    } catch (e) {}
+  }
+  function renderRecentChips() {
+    var wrap = document.getElementById("recent-orders-wrap");
+    if (!wrap) return;
+    var arr = loadRecentOrders();
+    if (!arr.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+    var html = '<span style="font-size:12.5px;color:var(--muted)">' + t("本机最近订单：", "Recent on this browser:") + "</span>";
+    arr.forEach(function (item) {
+      html += '<button type="button" class="recent-chip" data-no="' + escapeHtml(item.order_no) + '" data-tok="' + escapeHtml(item.token) + '">' + escapeHtml(item.order_no) + "</button>";
+    });
+    wrap.innerHTML = html;
+    wrap.querySelectorAll(".recent-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        document.getElementById("q-order-no").value = chip.getAttribute("data-no");
+        document.getElementById("q-token").value = chip.getAttribute("data-tok");
+        fetchAndRenderOrder(chip.getAttribute("data-no"), chip.getAttribute("data-tok"));
+      });
+    });
+  }
+
+  /* ---------- Submit New Order ---------- */
+  var orderForm = document.getElementById("order-form");
+  if (orderForm) {
+    orderForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var errBox = document.getElementById("form-error");
+      var submitBtn = document.getElementById("submit-order-btn");
+      errBox.classList.remove("show");
+
+      var agreed = document.getElementById("f-agree").checked;
+      if (!agreed) {
+        errBox.textContent = t(
+          "请先勾选确认 L1–L4 阶梯报价规则与 L3/L4 Token 兜底条款。",
+          "Please acknowledge the L1–L4 pricing tiers and L3/L4 Token floor clause before submitting."
+        );
+        errBox.classList.add("show");
+        return;
+      }
+
+      if (apiInfo.turnstile_enabled && !turnstileToken) {
+        errBox.textContent = t(
+          "请等待上方人机验证（Cloudflare Turnstile）完成勾选后再提交。",
+          "Please complete the Cloudflare Turnstile verification check before submitting."
+        );
+        errBox.classList.add("show");
+        return;
+      }
+
+      var payload = {
+        customer_name: document.getElementById("f-name").value.trim(),
+        customer_email: document.getElementById("f-email").value.trim(),
+        customer_org: document.getElementById("f-org").value.trim(),
+        customer_contact: document.getElementById("f-contact").value.trim(),
+        requested_tier: document.getElementById("f-tier").value,
+        antenna_type: document.getElementById("f-antenna").value.trim(),
+        freq_band: document.getElementById("f-band").value.trim(),
+        requirements_text: document.getElementById("f-reqs").value.trim(),
+        agreed_terms: true,
+        turnstile_token: turnstileToken,
+        specs: {
+          gain_dbi: document.getElementById("f-gain").value.trim(),
+          s11_or_vswr: document.getElementById("f-vswr").value.trim(),
+          polarization: document.getElementById("f-pol").value.trim(),
+          axial_ratio_db: document.getElementById("f-ar").value.trim(),
+          scan_angle_deg: document.getElementById("f-scan").value.trim(),
+          size_limit_mm: document.getElementById("f-size").value.trim(),
+          substrate_pref: document.getElementById("f-sub").value.trim(),
+          deliverables: document.getElementById("f-deliv").value.trim(),
+          external_file_url: document.getElementById("f-url").value.trim()
+        }
+      };
+
+      submitBtn.disabled = true;
+      var origLabel = submitBtn.innerHTML;
+      submitBtn.textContent = t("提交中...", "Submitting...");
+
+      try {
+        var data = await apiFetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        saveRecentOrder(data.order_no, data.access_token);
+        var localQueryUrl = window.location.origin + window.location.pathname +
+          "?order=" + encodeURIComponent(data.order_no) +
+          "&token=" + encodeURIComponent(data.access_token);
+
+        document.getElementById("r-order-no").textContent = data.order_no;
+        document.getElementById("r-token").textContent = data.access_token;
+        document.getElementById("r-url").textContent = data.query_url || localQueryUrl;
+
+        var openBtn = document.getElementById("r-open-tracker");
+        openBtn.onclick = function () {
+          document.getElementById("q-order-no").value = data.order_no;
+          document.getElementById("q-token").value = data.access_token;
+          switchPortalTab("pane-track");
+          fetchAndRenderOrder(data.order_no, data.access_token);
+        };
+
+        var copyBtn = document.getElementById("r-copy-link");
+        copyBtn.onclick = function () {
+          var txt = "Order: " + data.order_no + "\nToken: " + data.access_token + "\nLink: " + (data.query_url || localQueryUrl);
+          if (navigator.clipboard) navigator.clipboard.writeText(txt);
+          copyBtn.textContent = t("已复制 ✓", "Copied ✓");
+          setTimeout(function () { copyBtn.textContent = t("复制单号与专属链接", "Copy Order & Link"); }, 1800);
+        };
+
+        var receipt = document.getElementById("receipt-card");
+        receipt.classList.add("show");
+        receipt.scrollIntoView({ behavior: "smooth", block: "start" });
+        orderForm.reset();
+        syncTierCards("UNSURE");
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+          turnstileToken = "";
+        }
+      } catch (err) {
+        errBox.textContent = err.message || t("提交失败，请检查表单内容。", "Submission failed.");
+        errBox.classList.add("show");
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+          turnstileToken = "";
+        }
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = origLabel;
+      }
+    });
+  }
+
+  /* ---------- Track Order & Payment Reporting ---------- */
+  function statusStepIndex(status) {
+    var map = {
+      pending_review: 0,
+      quoted: 1,
+      payment_reported: 1,
+      running: 2,
+      preview_ready: 3,
+      balance_reported: 3,
+      completed: 4,
+      closed_best_effort: 4,
+      rejected: 0,
+      cancelled: 0
+    };
+    return map[status] !== undefined ? map[status] : 0;
+  }
+
+  function renderOrderDetail(o) {
+    currentOrder = o;
+    var container = document.getElementById("order-detail");
+    var badgeClass = "status-badge";
+    if (o.status === "completed" || o.status === "closed_best_effort") badgeClass += " pass";
+    else if (o.status === "quoted" || o.status === "preview_ready" || o.status === "rejected") badgeClass += " warn";
+
+    var stepIdx = statusStepIndex(o.status);
+    var stepLabels = isZh()
+      ? ["1. 免费预审定级", "2. 报价与启动款", "3. HFSS-AI 仿真中", "4. 脱敏验收与尾款", "5. 最终交付结单"]
+      : ["1. Free Pre-Review", "2. Quote & Deposit", "3. HFSS-AI Simulation", "4. Preview & Balance", "5. Final Delivery"];
+
+    var stepsHtml = stepLabels.map(function (lbl, idx) {
+      var cls = "prog-step";
+      if (o.status !== "rejected" && o.status !== "cancelled") {
+        if (idx < stepIdx || o.status === "completed" || o.status === "closed_best_effort") cls += " done";
+        else if (idx === stepIdx) cls += " current";
+      }
+      return '<div class="' + cls + '">' + lbl + "</div>";
+    }).join("");
+
+    // Quote section
+    var quoteHtml = "";
+    if (o.quote) {
+      var q = o.quote;
+      var modeMap = { full: t("全款启动", "Full upfront"), deposit_balance: t("预付款 + 尾款", "Deposit + Balance"), phased: t("分阶段收款", "Phased billing") };
+      quoteHtml =
+        '<div class="sub-card">' +
+        "<h3>" + t("预审定级与报价方案", "Pre-Review Grade & Quotation") + "</h3>" +
+        '<div class="kv-list">' +
+        '<div class="k">' + t("核定档位", "Confirmed Tier") + '</div><div class="v"><code>' + escapeHtml(q.confirmed_tier) + "</code> " + escapeHtml(q.tier_info ? (isZh() ? q.tier_info.name_zh : q.tier_info.name_en) : "") + "</div>" +
+        '<div class="k">' + t("付款模式", "Payment Mode") + '</div><div class="v">' + escapeHtml(modeMap[q.payment_mode] || q.payment_mode) + "</div>" +
+        '<div class="k">' + t("总价", "Total") + '</div><div class="v"><strong>¥' + q.total_price_cny + "</strong></div>" +
+        '<div class="k">' + t("启动款 / 预付", "Upfront Deposit") + '</div><div class="v"><strong>¥' + q.deposit_cny + "</strong>" + (o.payment.deposit_confirmed_at ? " (" + t("已核实", "Verified") + ")" : "") + "</div>" +
+        '<div class="k">' + t("尾款", "Balance") + '</div><div class="v">' + (o.payment.balance_waived ? t("¥0（已按 Token 兜底条款免收）", "¥0 (Waived under Token floor)") : ("¥" + q.balance_cny + (o.payment.balance_confirmed_at ? " (" + t("已核实", "Verified") + ")" : ""))) + "</div>" +
+        '<div class="k">' + t("工程师预审说明", "Pre-Review Notes") + '</div><div class="v">' + escapeHtml(q.quote_notes || "-") + "</div>" +
+        "</div>" +
+        (q.token_floor_applies ? '<div class="clause-box" style="margin:14px 0 0"><span class="clause-badge">L3/L4</span><div>' + escapeHtml(q.token_floor_clause_zh) + "</div></div>" : "") +
+        "</div>";
+    } else {
+      quoteHtml =
+        '<div class="sub-card">' +
+        "<h3>" + t("免费预审进度", "Free Pre-Review") + "</h3>" +
+        '<p style="margin:0;color:var(--muted);font-size:14px">' + t("工程师将核查您的指标物理可行性并给出 L1–L4 确切档位与一口价，请稍后刷新本页查看。", "Your specs are in queue for free engineering pre-review and L1–L4 grading. Refresh this page later for the confirmed quote.") + "</p>" +
+        "</div>";
+    }
+
+    // Payment action box (when quoted or preview_ready)
+    var payActionHtml = "";
+    if (o.status === "quoted" || o.status === "preview_ready") {
+      var stageLabel = o.status === "quoted" ? t("启动款 / 全款", "Upfront Deposit") : t("验收尾款", "Remaining Balance");
+      var dueAmount = o.status === "quoted" ? (o.quote ? o.quote.deposit_cny : 0) : (o.quote ? o.quote.balance_cny : 0);
+      var qrHtml = "";
+      if (PAYMENT_QR.wechat || PAYMENT_QR.alipay) {
+        qrHtml = '<div class="qr-row">';
+        if (PAYMENT_QR.wechat) qrHtml += '<div class="qr-box"><img src="' + PAYMENT_QR.wechat + '" alt="WeChat Pay">' + t("微信扫码付款", "WeChat Pay") + "</div>";
+        if (PAYMENT_QR.alipay) qrHtml += '<div class="qr-box"><img src="' + PAYMENT_QR.alipay + '" alt="Alipay">' + t("支付宝扫码付款", "Alipay") + "</div>";
+        qrHtml += "</div>";
+      }
+      payActionHtml =
+        '<div class="sub-card full" style="border-color:var(--accent-border)">' +
+        "<h3>" + t("支付" + stageLabel + "（应付 ¥" + dueAmount + "）", "Pay " + stageLabel + " (Due: ¥" + dueAmount + ")") + "</h3>" +
+        '<p style="margin:0 0 12px;font-size:14px;color:var(--ink-2)">' + escapeHtml((o.quote && o.quote.payment_instructions_zh) || t("请扫码转账并务必备注订单号，随后在下方提交核账信息。", "Please transfer and include your Order No in the transfer memo, then submit verification below.")) + "</p>" +
+        '<p style="margin:0 0 12px;font-size:13.5px">' + t("转账备注请填写：", "Transfer memo:") + " <code>" + escapeHtml(o.order_no) + "</code></p>" +
+        qrHtml +
+        '<form id="report-pay-form" class="form-grid" style="margin-top:12px">' +
+        '<div class="field"><label>' + t("付款渠道", "Method") + '</label><select id="pay-method"><option value="wechat">' + t("微信支付", "WeChat Pay") + '</option><option value="alipay">' + t("支付宝", "Alipay") + '</option><option value="bank">' + t("银行转账", "Bank Transfer") + '</option><option value="other">' + t("其他", "Other") + "</option></select></div>" +
+        '<div class="field"><label>' + t("实付金额（元）", "Amount Paid (CNY)") + '</label><input id="pay-amount" type="number" min="1" value="' + dueAmount + '" required></div>' +
+        '<div class="field full"><label>' + t("核账信息（转账备注 / 付款人昵称 / 流水后四位）", "Transfer Reference (Memo / Payer Name / Last 4 Digits)") + '</label><input id="pay-ref" type="text" required placeholder="' + escapeHtml(o.order_no) + '"></div>' +
+        '<div class="field full"><div class="form-actions"><button type="submit" class="btn btn-primary" id="pay-submit-btn">' + t("我已支付，提交核账", "Submit Payment Notification") + '</button><span id="pay-msg" style="font-size:13.5px"></span></div></div>' +
+        "</form>" +
+        "</div>";
+    }
+
+    // Preview card
+    var previewHtml = "";
+    if (o.preview) {
+      previewHtml =
+        '<div class="sub-card full">' +
+        "<h3>" + t("脱敏验收指标与曲线", "Desensitized Verification Preview") + "</h3>" +
+        '<p style="margin:0 0 10px;white-space:pre-wrap;font-size:14px">' + escapeHtml(o.preview.summary) + "</p>" +
+        (o.preview.has_r2_file
+          ? '<a class="btn btn-secondary" href="' + activeApiBase + "/api/orders/" + encodeURIComponent(o.order_no) + "/files/preview?token=" + encodeURIComponent(currentToken) + '" target="_blank" rel="noopener">' + t("下载脱敏验收曲线包", "Download Preview Package") + "</a>"
+          : "") +
+        "</div>";
+    }
+
+    // Final Delivery card
+    var deliveryHtml = "";
+    if (o.delivery) {
+      deliveryHtml =
+        '<div class="sub-card full" style="background:var(--pass-soft);border-color:rgba(15,118,110,0.35)">' +
+        "<h3>" + (o.delivery.best_effort_waived_balance ? t("最终交付包（Token 兜底条款结单 · 已免收尾款）", "Final Delivery (Best-Effort Token Floor · Balance Waived)") : t("最终交付包（已开放下载）", "Final Delivery Package (Unlocked)")) + "</h3>" +
+        '<p style="margin:0 0 12px;white-space:pre-wrap;font-size:14px">' + escapeHtml(o.delivery.summary) + "</p>" +
+        '<div class="form-actions">' +
+        (o.delivery.delivery_url ? '<a class="btn btn-primary" href="' + escapeHtml(o.delivery.delivery_url) + '" target="_blank" rel="noopener">' + t("打开交付下载链接 ↗", "Open Delivery Link ↗") + "</a>" : "") +
+        (o.delivery.has_r2_file ? '<a class="btn btn-primary" href="' + activeApiBase + "/api/orders/" + encodeURIComponent(o.order_no) + "/files/deliverable?token=" + encodeURIComponent(currentToken) + '" target="_blank" rel="noopener">' + t("下载云端交付包", "Download Deliverable File") + "</a>" : "") +
+        "</div>" +
+        "</div>";
+    }
+
+    // Optional R2 uploader (auto-visible once R2 is enabled!)
+    var uploadHtml = "";
+    if (apiInfo.r2_enabled && !["rejected", "cancelled", "completed", "closed_best_effort"].includes(o.status)) {
+      uploadHtml =
+        '<div class="sub-card full">' +
+        "<h3>" + t("上传补充资料 / 付款凭证（R2 云存储）", "Upload Reference File / Payment Proof (R2)") + "</h3>" +
+        '<div class="form-actions">' +
+        '<input type="file" id="r2-file-input">' +
+        '<select id="r2-file-role" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink)"><option value="customer_input">' + t("参考资料 (PDF/STEP/图片)", "Reference Material") + '</option><option value="payment_proof">' + t("付款截图", "Payment Screenshot") + "</option></select>" +
+        '<button type="button" class="btn btn-secondary" id="r2-upload-btn">' + t("上传附件", "Upload File") + "</button>" +
+        '<span id="r2-upload-msg" style="font-size:13px"></span>' +
+        "</div></div>";
+    }
+
+    // Request summary card
+    var reqHtml =
+      '<div class="sub-card">' +
+      "<h3>" + t("已提交指标摘要", "Submitted Requirements") + "</h3>" +
+      '<div class="kv-list">' +
+      '<div class="k">' + t("天线类型", "Antenna Type") + '</div><div class="v">' + escapeHtml(o.request.antenna_type) + "</div>" +
+      '<div class="k">' + t("工作频段", "Frequency Band") + '</div><div class="v">' + escapeHtml(o.request.freq_band) + "</div>" +
+      '<div class="k">' + t("自选档位", "Selected Tier") + '</div><div class="v"><code>' + escapeHtml(o.request.requested_tier) + "</code></div>" +
+      '<div class="k">' + t("当前进度说明", "Current Progress") + '</div><div class="v">' + escapeHtml(o.progress_note || t("等待工程师处理", "Pending review")) + "</div>" +
+      '<div class="k">' + t("提交时间", "Submitted") + '</div><div class="v">' + escapeHtml(fmtDate(o.created_at)) + "</div>" +
+      "</div>" +
+      "</div>";
+
+    // Events timeline
+    var eventsHtml = (o.events || []).slice().reverse().map(function (ev) {
+      return '<li><div class="tl-meta">' + escapeHtml(fmtDate(ev.created_at)) + " · " + escapeHtml(ev.actor) + "</div><div>" + escapeHtml(ev.message) + "</div></li>";
+    }).join("");
+
+    container.innerHTML =
+      '<div class="panel-card">' +
+      '<div class="detail-header">' +
+      '<div><div style="font-family:var(--mono);font-size:13px;color:var(--muted)">' + t("订单号", "ORDER NO") + '</div><h2 style="margin:2px 0 0;font-family:var(--mono);font-size:22px">' + escapeHtml(o.order_no) + "</h2></div>" +
+      '<span class="' + badgeClass + '">' + escapeHtml(o.status_label_zh) + "</span>" +
+      "</div>" +
+      '<div class="progress-track">' + stepsHtml + "</div>" +
+      '<div class="detail-grid">' +
+      reqHtml +
+      quoteHtml +
+      payActionHtml +
+      previewHtml +
+      deliveryHtml +
+      uploadHtml +
+      '<div class="sub-card full"><h3>' + t("订单动态记录", "Order Timeline") + '</h3><ul class="timeline">' + eventsHtml + "</ul></div>" +
+      "</div>" +
+      "</div>";
+
+    container.classList.add("show");
+
+    // Bind report payment form
+    var payForm = document.getElementById("report-pay-form");
+    if (payForm) {
+      payForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var btn = document.getElementById("pay-submit-btn");
+        var msg = document.getElementById("pay-msg");
+        btn.disabled = true;
+        msg.textContent = t("正在提交核账信息...", "Submitting...");
+        try {
+          await apiFetch("/api/orders/" + encodeURIComponent(o.order_no) + "/report-payment?token=" + encodeURIComponent(currentToken), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              method: document.getElementById("pay-method").value,
+              amount_cny: Number(document.getElementById("pay-amount").value),
+              transfer_ref: document.getElementById("pay-ref").value.trim()
+            })
+          });
+          await fetchAndRenderOrder(o.order_no, currentToken);
+        } catch (err) {
+          msg.textContent = err.message;
+          btn.disabled = false;
+        }
+      });
+    }
+
+    // Bind R2 file uploader if present
+    var upBtn = document.getElementById("r2-upload-btn");
+    if (upBtn) {
+      upBtn.addEventListener("click", async function () {
+        var input = document.getElementById("r2-file-input");
+        var role = document.getElementById("r2-file-role").value;
+        var msg = document.getElementById("r2-upload-msg");
+        if (!input.files || !input.files[0]) {
+          msg.textContent = t("请先选择文件。", "Please choose a file first.");
+          return;
+        }
+        var file = input.files[0];
+        upBtn.disabled = true;
+        msg.textContent = t("上传中...", "Uploading...");
+        try {
+          await apiFetch(
+            "/api/orders/" + encodeURIComponent(o.order_no) + "/attachments?token=" + encodeURIComponent(currentToken) + "&role=" + encodeURIComponent(role) + "&filename=" + encodeURIComponent(file.name),
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": file.type || "application/octet-stream",
+                "X-Filename": file.name
+              },
+              body: file
+            }
+          );
+          await fetchAndRenderOrder(o.order_no, currentToken);
+        } catch (err) {
+          msg.textContent = err.message;
+          upBtn.disabled = false;
+        }
+      });
+    }
+  }
+
+  async function fetchAndRenderOrder(orderNo, token) {
+    var errBox = document.getElementById("track-error");
+    var detail = document.getElementById("order-detail");
+    errBox.classList.remove("show");
+    if (!orderNo || !token) {
+      errBox.textContent = t("请输入完整的订单号与查询码。", "Please enter both Order No and Access Token.");
+      errBox.classList.add("show");
+      return;
+    }
+    currentToken = token.trim();
+    try {
+      var data = await apiFetch("/api/orders/" + encodeURIComponent(orderNo.trim()) + "?token=" + encodeURIComponent(currentToken));
+      saveRecentOrder(data.order_no, currentToken);
+      renderOrderDetail(data);
+    } catch (err) {
+      detail.classList.remove("show");
+      errBox.textContent = err.message || t("未找到该订单或查询码错误。", "Order not found or invalid token.");
+      errBox.classList.add("show");
+    }
+  }
+
+  var lookupForm = document.getElementById("lookup-form");
+  if (lookupForm) {
+    lookupForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      fetchAndRenderOrder(
+        document.getElementById("q-order-no").value,
+        document.getElementById("q-token").value
+      );
+    });
+  }
+
+  /* ---------- Bilingual Placeholders & Select Options ---------- */
+  function syncFormI18n() {
+    var zh = isZh();
+    var phMap = {
+      "f-name": [ "例如：张工 / Alex", "e.g. Alex Chen" ],
+      "f-email": [ "name@company.com", "name@company.com" ],
+      "f-org": [ "例如：XX 通信研究所 / XX 大学", "e.g. RF Lab / University" ],
+      "f-contact": [ "便于复杂项目沟通技术细节", "Optional for technical follow-up" ],
+      "f-band": [ "例如：10.7–12.75 GHz / 24–24.25 GHz", "e.g. 10.7–12.75 GHz / 24–24.25 GHz" ],
+      "f-antenna": [ "例如：Ku 波段双极化宽角扫描叠层贴片单元 / 单层微带梳状阵", "e.g. Ku-band dual-pol wide-scan stacked patch unit cell" ],
+      "f-gain": [ "例如：≥ 6 dBi / 8×8 ≥ 22 dBic", "e.g. >= 6 dBi / 8x8 >= 22 dBic" ],
+      "f-vswr": [ "例如：S11 ≤ -10 dB / Active VSWR ≤ 2.0", "e.g. S11 <= -10 dB / Active VSWR <= 2.0" ],
+      "f-pol": [ "例如：单线极化 / 双线极化 / RHCP", "e.g. Linear / Dual-Linear / RHCP" ],
+      "f-ar": [ "例如：法向 ≤ 1.5 dB，±45° ≤ 3 dB", "e.g. <= 1.5 dB broadside, <= 3 dB at +-45 deg" ],
+      "f-scan": [ "例如：±60° E/H 面", "e.g. +-60 deg E/H planes" ],
+      "f-size": [ "例如：总厚度 ≤ 4 mm，间距 ≤ 0.5λ", "e.g. Profile <= 4 mm, pitch <= 0.5 lambda" ],
+      "f-sub": [ "例如：Rogers RO4350B / FR4 / 全金属 CNC", "e.g. Rogers RO4350B / FR4 / CNC Aluminum" ],
+      "f-deliv": [ "例如：参数化 .aedt 工程 + Word 全波仿真报告", "e.g. Parametric .aedt project + Word report" ],
+      "f-url": [ "可粘贴论文 DOI、草图网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）", "Paste paper DOI or cloud link (direct R2 upload unlocks once enabled)" ],
+      "f-reqs": [ "请说明核心验收指标、不可更改的结构边界、工期要求或参考专利/论文要点（至少 10 字）。", "Describe key RF targets, hard mechanical bounds, timeline, or paper/patent notes (min 10 chars)." ],
+      "q-order-no": [ "HFSS-20261230-XXXXXX", "HFSS-20261230-XXXXXX" ],
+      "q-token": [ "下单时生成的 48 位查询码", "48-char access token from submission" ]
+    };
+    Object.keys(phMap).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.placeholder = zh ? phMap[id][0] : phMap[id][1];
+    });
+    var tierOptMap = {
+      UNSURE: [ "暂不确定，交由免费预审定级", "Unsure — Grade during Free Pre-Review" ],
+      L1: [ "L1 · 标准单层/常规单元（300–600 元）", "L1 · Standard Single-Layer / Basic Element (¥300–600)" ],
+      L2: [ "L2 · 宽带/圆极化/多层单元（800–1,800 元）", "L2 · Wideband / CP / Multi-Layer Element (¥800–1,800)" ],
+      L3: [ "L3 · 宽角相控阵周期单元/论文专利改型（1,800–3,500 元）", "L3 · Wide-Scan Phased-Array Unit / Redesign (¥1,800–3,500)" ],
+      L4: [ "L4 · 有限大阵列/复杂外壳或馈网（5,000 元起单议）", "L4 · Finite Array / Feed Network / Radome (¥5,000+)" ]
+    };
+    if (tierSelect) {
+      Array.prototype.forEach.call(tierSelect.options, function (opt) {
+        if (tierOptMap[opt.value]) {
+          opt.textContent = zh ? tierOptMap[opt.value][0] : tierOptMap[opt.value][1];
+        }
+      });
+    }
+  }
+
+  /* ---------- Re-render dynamic tracker text on language change ---------- */
+  ["lang-en", "lang-zh"].forEach(function (id) {
+    var btn = document.getElementById(id);
+    if (btn) {
+      btn.addEventListener("click", function () {
+        setTimeout(function () {
+          syncFormI18n();
+          renderRecentChips();
+          if (currentOrder) renderOrderDetail(currentOrder);
+        }, 20);
+      });
+    }
+  });
+
+  /* ---------- Boot ---------- */
+  (async function boot() {
+    syncFormI18n();
+    renderRecentChips();
+    await detectApi();
+    try {
+      var params = new URLSearchParams(window.location.search);
+      var qOrder = params.get("order");
+      var qTok = params.get("token");
+      if (qOrder && qTok) {
+        document.getElementById("q-order-no").value = qOrder;
+        document.getElementById("q-token").value = qTok;
+        switchPortalTab("pane-track");
+        await fetchAndRenderOrder(qOrder, qTok);
+      } else if (params.get("tab") === "track") {
+        switchPortalTab("pane-track");
+      }
+    } catch (e) {}
+  })();
+})();

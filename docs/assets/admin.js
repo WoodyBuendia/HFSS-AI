@@ -167,9 +167,11 @@
       ["基板工艺", specs.substrate_pref], ["期望交付", specs.deliverables], ["外部资料链接", specs.external_file_url]
     ].filter(function (x) { return Boolean(x[1]); });
 
+    var isFullOrder = Number(o.total_price_cny || 0) > 0 && Number(o.balance_cny || 0) === 0;
     var defaultTab = "act-quote";
     if (o.status === "payment_reported" || o.status === "balance_reported") defaultTab = "act-pay";
-    else if (o.status === "running") defaultTab = "act-progress";
+    else if (o.status === "running") defaultTab = isFullOrder ? "act-deliver" : "act-progress";
+    else if (o.status === "preview_ready" && isFullOrder) defaultTab = "act-deliver";
 
     var eventsHtml = events.slice().reverse().map(function (ev) {
       return '<li><div class="tl-meta">' + esc(fmtDate(ev.created_at)) + " · " + esc(ev.actor) + " · " + esc(ev.event_type) + "</div><div>" + esc(ev.message) + "</div></li>";
@@ -210,7 +212,7 @@
       '<button type="button" class="action-tab' + (defaultTab === "act-quote" ? " active" : "") + '" data-act="act-quote">1. 定级报价</button>' +
       '<button type="button" class="action-tab' + (defaultTab === "act-pay" ? " active" : "") + '" data-act="act-pay">2. 核实收款</button>' +
       '<button type="button" class="action-tab' + (defaultTab === "act-progress" ? " active" : "") + '" data-act="act-progress">3. 进度 / 脱敏验收</button>' +
-      '<button type="button" class="action-tab" data-act="act-deliver">4. 最终交付 / 兜底免尾款</button>' +
+      '<button type="button" class="action-tab' + (defaultTab === "act-deliver" ? " active" : "") + '" data-act="act-deliver">4. 最终交付 / 兜底免尾款</button>' +
       '<button type="button" class="action-tab" data-act="act-reject">5. 预审拒单</button>' +
       "</div>" +
 
@@ -251,13 +253,14 @@
       '<div class="field full"><button type="submit" class="btn btn-secondary">更新进度文字</button></div>' +
       "</form>" +
       '<form id="form-preview" class="form-grid" style="padding-top:14px;border-top:1px solid var(--border)">' +
-      '<div class="field full"><label>发布脱敏验收曲线摘要（状态切为 preview_ready，通知付尾款）</label><textarea id="pv-sum" style="min-height:76px" required placeholder="例如：全频段 S11 < -12 dB，±45° 扫描增益与轴比均达标，请确认并支付尾款解锁最终模型与报告。">' + esc(o.preview_summary || "") + "</textarea></div>" +
-      '<div class="field full"><button type="submit" class="btn btn-primary">发布脱敏验收并请求尾款</button></div>' +
+      '<div class="field full"><label>' + (isFullOrder ? "发布阶段验收摘要（本单已全款 ¥0 尾款，客户无需再付款；若已完成可直接去「4. 最终交付」结单）" : "发布脱敏验收曲线摘要（状态切为 preview_ready，通知付尾款）") + '</label><textarea id="pv-sum" style="min-height:76px" required placeholder="例如：全频段 S11 < -12 dB，±45° 扫描增益与轴比均达标。">' + esc(o.preview_summary || "") + "</textarea></div>" +
+      '<div class="field full"><button type="submit" class="btn btn-primary">' + (isFullOrder ? "发布验收摘要（无需尾款）" : "发布脱敏验收并请求尾款") + "</button></div>" +
       "</form>" +
       "</div>" +
 
       // Pane 4: Deliver / Best Effort
-      '<div id="act-deliver" class="action-pane">' +
+      '<div id="act-deliver" class="action-pane' + (defaultTab === "act-deliver" ? " active" : "") + '">' +
+      (isFullOrder ? '<div class="status-msg success show" style="margin-bottom:12px">本单为全款启动单（尾款 ¥0），仿真完成后可直接在此发布最终交付结单，无需走尾款步骤。</div>' : "") +
       '<form id="form-deliver" class="form-grid" style="margin-bottom:16px">' +
       '<div class="field full"><label>最终交付成果说明（正常结单 completed）</label><textarea id="dl-sum" style="min-height:72px" required placeholder="已完成全部全波验证，交付含参数化 .aedt 工程与高清 Word 报告。">' + esc(o.delivery_summary || "") + "</textarea></div>" +
       '<div class="field full"><label>最终交付下载链接（网盘链接+提取码说明，或 R2 启用后自动生效）</label><input id="dl-url" type="text" value="' + esc(o.delivery_url || "") + '" placeholder="https://..."></div>' +

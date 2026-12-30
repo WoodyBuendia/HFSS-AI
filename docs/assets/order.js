@@ -320,9 +320,10 @@
     else if (o.status === "quoted" || o.status === "preview_ready" || o.status === "rejected") badgeClass += " warn";
 
     var stepIdx = statusStepIndex(o.status);
+    var isFullPaid = Boolean(o.quote && Number(o.quote.balance_cny || 0) === 0);
     var stepLabels = isZh()
-      ? ["1. 免费预审定级", "2. 报价与启动款", "3. HFSS-AI 仿真中", "4. 脱敏验收与尾款", "5. 最终交付结单"]
-      : ["1. Free Pre-Review", "2. Quote & Deposit", "3. HFSS-AI Simulation", "4. Preview & Balance", "5. Final Delivery"];
+      ? ["1. 免费预审定级", isFullPaid ? "2. 报价与全款启动" : "2. 报价与启动款", "3. HFSS-AI 仿真中", isFullPaid ? "4. 指标验收确认" : "4. 脱敏验收与尾款", "5. 最终交付结单"]
+      : ["1. Free Pre-Review", isFullPaid ? "2. Quote & Full Pay" : "2. Quote & Deposit", "3. HFSS-AI Simulation", isFullPaid ? "4. Curve Verification" : "4. Preview & Balance", "5. Final Delivery"];
 
     var stepsHtml = stepLabels.map(function (lbl, idx) {
       var cls = "prog-step";
@@ -359,11 +360,22 @@
         "</div>";
     }
 
-    // Payment action box (when quoted or preview_ready)
+    // Payment action box (when quoted, or preview_ready with remaining balance > 0)
     var payActionHtml = "";
-    if (o.status === "quoted" || o.status === "preview_ready") {
-      var stageLabel = o.status === "quoted" ? t("启动款 / 全款", "Upfront Deposit") : t("验收尾款", "Remaining Balance");
-      var dueAmount = o.status === "quoted" ? (o.quote ? o.quote.deposit_cny : 0) : (o.quote ? o.quote.balance_cny : 0);
+    var dueAmount = o.status === "quoted"
+      ? Number((o.quote && o.quote.deposit_cny) || 0)
+      : Number((o.quote && o.quote.balance_cny) || 0);
+
+    if (o.status === "preview_ready" && (dueAmount <= 0 || o.payment.balance_waived)) {
+      payActionHtml =
+        '<div class="sub-card full" style="background:var(--pass-soft);border-color:rgba(15,118,110,0.35)">' +
+        "<h3>" + t("无需支付尾款（本单已全款启动，应付尾款 ¥0）", "No Balance Due (Paid in Full · ¥0 Remaining)") + "</h3>" +
+        '<p style="margin:0;font-size:14px;color:var(--ink-2)">' + t("本单已全额支付启动款，无需再次扫码付款。请核对上方验收指标，工程师将很快为您直接开放最终交付包。", "This order was paid in full upfront. No further payment is required—please review the verification summary above while final deliverables are released.") + "</p>" +
+        "</div>";
+    } else if ((o.status === "quoted" || o.status === "preview_ready") && dueAmount > 0) {
+      var stageLabel = o.status === "quoted"
+        ? (isFullPaid ? t("全款启动费", "Full Upfront Payment") : t("启动款 / 预付款", "Upfront Deposit"))
+        : t("验收尾款", "Remaining Balance");
       var qrHtml = "";
       if (PAYMENT_QR.wechat || PAYMENT_QR.alipay) {
         qrHtml = '<div class="qr-row">';

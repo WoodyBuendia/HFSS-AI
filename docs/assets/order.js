@@ -299,6 +299,7 @@
   function statusStepIndex(status) {
     var map = {
       pending_review: 0,
+      awaiting_clarification: 0,
       quoted: 1,
       payment_reported: 1,
       running: 2,
@@ -317,7 +318,7 @@
     var container = document.getElementById("order-detail");
     var badgeClass = "status-badge";
     if (o.status === "completed" || o.status === "closed_best_effort") badgeClass += " pass";
-    else if (o.status === "quoted" || o.status === "preview_ready" || o.status === "rejected") badgeClass += " warn";
+    else if (o.status === "awaiting_clarification" || o.status === "quoted" || o.status === "preview_ready" || o.status === "rejected") badgeClass += " warn";
 
     var stepIdx = statusStepIndex(o.status);
     var isFullPaid = Boolean(o.quote && Number(o.quote.balance_cny || 0) === 0);
@@ -452,6 +453,65 @@
       "</div>" +
       "</div>";
 
+    // Engineering Clarification Q&A Rounds
+    var clarHtml = "";
+    var clars = o.clarifications || [];
+    if (clars.length) {
+      clarHtml = clars.slice().reverse().map(function (c) {
+        var qs = c.questions || [];
+        if (c.status === "awaiting_customer") {
+          var qFields = qs.map(function (q, idx) {
+            var inputHtml = "";
+            if (q.options && q.options.length) {
+              inputHtml = '<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">' +
+                q.options.map(function (opt, oIdx) {
+                  return '<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);cursor:pointer;font-size:13.8px">' +
+                    '<input type="radio" name="clar-' + c.id + "-" + escapeHtml(q.id) + '" value="' + escapeHtml(opt) + '"' + (oIdx === 0 ? " required" : "") + ' style="width:16px;height:16px;accent-color:var(--accent)">' +
+                    "<span>" + escapeHtml(opt) + "</span></label>";
+                }).join("") +
+                '<input type="text" class="clar-note" data-qid="' + escapeHtml(q.id) + '" placeholder="' + t("可选补充说明（如具体数值或工艺要求）", "Optional note or specific value") + '" style="margin-top:2px">' +
+                "</div>";
+            } else {
+              inputHtml = '<textarea class="clar-text" data-qid="' + escapeHtml(q.id) + '" required style="min-height:64px;margin-top:6px" placeholder="' + t("请填写您的确认意见或具体指标要求...", "Enter your confirmation or target specification...") + '"></textarea>';
+            }
+            return '<div class="field full" style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface)">' +
+              '<label style="font-size:14px;color:var(--ink)">' + (idx + 1) + ". " + escapeHtml(q.question) + '<span class="req-star">*</span></label>' +
+              inputHtml + "</div>";
+          }).join("");
+
+          return (
+            '<div class="sub-card full" style="border:1.5px solid var(--copper);background:var(--copper-soft)">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">' +
+            '<h3 style="margin:0;color:var(--copper)">' + t("待您确认：", "Action Required: ") + escapeHtml(c.title) + "（" + t("第 " + c.round_no + " 轮", "Round " + c.round_no) + "）</h3>" +
+            '<span class="status-badge warn">' + t("等待您的回复", "Awaiting Your Reply") + "</span></div>" +
+            (c.intro ? '<p style="margin:0 0 12px;font-size:13.8px;white-space:pre-wrap;color:var(--ink-2)">' + escapeHtml(c.intro) + "</p>" : "") +
+            '<form class="clar-answer-form form-grid" data-clar-id="' + c.id + '">' +
+            qFields +
+            '<div class="field full"><div class="form-actions">' +
+            '<button type="submit" class="btn btn-primary">' + t("提交确认回复", "Submit Confirmation") + "</button>" +
+            '<span class="clar-msg" style="font-size:13.5px"></span></div></div>' +
+            "</form></div>"
+          );
+        } else {
+          var ansMap = {};
+          (c.answers || []).forEach(function (a) { ansMap[a.id] = a; });
+          var qaRows = qs.map(function (q, idx) {
+            var a = ansMap[q.id] || {};
+            return '<div style="padding:8px 10px;border-radius:8px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px">' +
+              '<div style="font-size:13.5px;font-weight:600">' + (idx + 1) + ". " + escapeHtml(q.question) + "</div>" +
+              '<div style="font-size:13.5px;color:var(--pass);margin-top:3px"><strong>' + t("已确认：", "Confirmed: ") + "</strong>" + escapeHtml(a.answer || "-") + (a.note ? ("（" + escapeHtml(a.note) + "）") : "") + "</div>" +
+              "</div>";
+          }).join("");
+          return (
+            '<div class="sub-card full">' +
+            '<h3 style="margin-bottom:8px">' + escapeHtml(c.title) + "（" + t("第 " + c.round_no + " 轮 · 已确认于 ", "Round " + c.round_no + " · Answered ") + escapeHtml(fmtDate(c.answered_at)) + "）</h3>" +
+            (c.intro ? '<p style="margin:0 0 10px;font-size:13.2px;color:var(--muted);white-space:pre-wrap">' + escapeHtml(c.intro) + "</p>" : "") +
+            qaRows + "</div>"
+          );
+        }
+      }).join("");
+    }
+
     // Events timeline
     var eventsHtml = (o.events || []).slice().reverse().map(function (ev) {
       return '<li><div class="tl-meta">' + escapeHtml(fmtDate(ev.created_at)) + " · " + escapeHtml(ev.actor) + "</div><div>" + escapeHtml(ev.message) + "</div></li>";
@@ -465,6 +525,7 @@
       "</div>" +
       '<div class="progress-track">' + stepsHtml + "</div>" +
       '<div class="detail-grid">' +
+      clarHtml +
       reqHtml +
       quoteHtml +
       payActionHtml +
@@ -476,6 +537,42 @@
       "</div>";
 
     container.classList.add("show");
+
+    // Bind clarification Q&A forms
+    container.querySelectorAll(".clar-answer-form").forEach(function (cForm) {
+      cForm.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var clarId = Number(cForm.getAttribute("data-clar-id"));
+        var targetClar = (o.clarifications || []).find(function (x) { return x.id === clarId; });
+        var btn = cForm.querySelector('button[type="submit"]');
+        var msg = cForm.querySelector(".clar-msg");
+        if (!targetClar) return;
+
+        var answers = (targetClar.questions || []).map(function (q) {
+          if (q.options && q.options.length) {
+            var checked = cForm.querySelector('input[name="clar-' + clarId + "-" + q.id + '"]:checked');
+            var noteEl = cForm.querySelector('.clar-note[data-qid="' + q.id + '"]');
+            return { id: q.id, answer: checked ? checked.value : "", note: noteEl ? noteEl.value.trim() : "" };
+          }
+          var ta = cForm.querySelector('.clar-text[data-qid="' + q.id + '"]');
+          return { id: q.id, answer: ta ? ta.value.trim() : "", note: "" };
+        });
+
+        btn.disabled = true;
+        msg.textContent = t("正在提交确认回复...", "Submitting...");
+        try {
+          await apiFetch("/api/orders/" + encodeURIComponent(o.order_no) + "/clarifications/" + clarId + "/answer?token=" + encodeURIComponent(currentToken), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ answers: answers })
+          });
+          await fetchAndRenderOrder(o.order_no, currentToken);
+        } catch (err) {
+          msg.textContent = err.message;
+          btn.disabled = false;
+        }
+      });
+    });
 
     // Bind report payment form
     var payForm = document.getElementById("report-pay-form");

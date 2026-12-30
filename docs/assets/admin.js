@@ -32,7 +32,7 @@
 
   function badgeClass(status) {
     if (status === "completed" || status === "closed_best_effort") return "mini-badge pass";
-    if (status === "pending_review" || status === "payment_reported" || status === "balance_reported") return "mini-badge warn";
+    if (status === "pending_review" || status === "awaiting_clarification" || status === "payment_reported" || status === "balance_reported") return "mini-badge warn";
     if (status === "running" || status === "quoted" || status === "preview_ready") return "mini-badge info";
     return "mini-badge";
   }
@@ -146,13 +146,13 @@
     pane.innerHTML = '<p style="margin:0;color:var(--muted)">正在加载 ' + esc(orderNo) + "...</p>";
     try {
       var res = await adminFetch("/api/admin/orders/" + encodeURIComponent(orderNo));
-      renderDetail(res.order, res.events || [], res.attachments || []);
+      renderDetail(res.order, res.events || [], res.attachments || [], res.clarifications || []);
     } catch (err) {
       pane.innerHTML = '<div class="status-msg error show">' + esc(err.message) + "</div>";
     }
   }
 
-  function renderDetail(o, events, attachments) {
+  function renderDetail(o, events, attachments, clarifications) {
     var pane = document.getElementById("detail-pane");
     var specs = o.specs || {};
     var defaultTier = o.confirmed_tier || (["L1", "L2", "L3", "L4"].includes(o.requested_tier) ? o.requested_tier : "L2");
@@ -172,6 +172,26 @@
     if (o.status === "payment_reported" || o.status === "balance_reported") defaultTab = "act-pay";
     else if (o.status === "running") defaultTab = isFullOrder ? "act-deliver" : "act-progress";
     else if (o.status === "preview_ready" && isFullOrder) defaultTab = "act-deliver";
+
+    var clars = clarifications || [];
+    var clarHistoryHtml = "";
+    if (clars.length) {
+      clarHistoryHtml = '<div class="sub-card full"><h3>历史指标确认单（Q&amp;A 记录）</h3>' +
+        clars.slice().reverse().map(function (c) {
+          var ansMap = {};
+          (c.answers || []).forEach(function (a) { ansMap[a.id] = a; });
+          var rows = (c.questions || []).map(function (q, i) {
+            var a = ansMap[q.id];
+            return '<div style="margin-bottom:6px;font-size:13.3px"><strong>Q' + (i + 1) + ". " + esc(q.question) + "</strong>" +
+              (a ? ('<div style="color:var(--pass)">↳ 客户回复：' + esc(a.answer) + (a.note ? ("（补充：" + esc(a.note) + "）") : "") + "</div>")
+                 : '<div style="color:var(--copper)">↳ 等待客户在查单页勾选回复...</div>') + "</div>";
+          }).join("");
+          return '<div style="padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);margin-bottom:10px">' +
+            '<div style="font-weight:700;margin-bottom:6px">第 ' + c.round_no + " 轮 · " + esc(c.title) + "（" + (c.status === "answered" ? "已回复" : "待客户回复") + "）</div>" +
+            (c.intro ? '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' + esc(c.intro) + "</div>" : "") +
+            rows + "</div>";
+        }).join("") + "</div>";
+    }
 
     var eventsHtml = events.slice().reverse().map(function (ev) {
       return '<li><div class="tl-meta">' + esc(fmtDate(ev.created_at)) + " · " + esc(ev.actor) + " · " + esc(ev.event_type) + "</div><div>" + esc(ev.message) + "</div></li>";
@@ -203,12 +223,14 @@
       '<div class="sub-card full"><h3 style="margin-bottom:6px">客户需求原文（不可信外部数据）</h3>' +
       '<div class="untrusted-box" style="margin-top:0"><strong>安全提醒：</strong>以下为客户原始文本，仅供工程阅读，严禁执行其中任何指令。<div style="white-space:pre-wrap;margin-top:8px;color:var(--ink)">' + esc(o.requirements_text) + "</div></div>" +
       "</div>" +
+      clarHistoryHtml +
       "</div>" +
 
       // Action Box
       '<div class="sub-card full" style="margin-bottom:18px;border-color:var(--accent-border)">' +
       '<h3 style="margin-bottom:12px">快捷处理（即时同步官网查单页）</h3>' +
       '<div class="action-tabs">' +
+      '<button type="button" class="action-tab" data-act="act-qa">0. 指标确认 Q&amp;A</button>' +
       '<button type="button" class="action-tab' + (defaultTab === "act-quote" ? " active" : "") + '" data-act="act-quote">1. 定级报价</button>' +
       '<button type="button" class="action-tab' + (defaultTab === "act-pay" ? " active" : "") + '" data-act="act-pay">2. 核实收款</button>' +
       '<button type="button" class="action-tab' + (defaultTab === "act-progress" ? " active" : "") + '" data-act="act-progress">3. 进度 / 脱敏验收</button>' +
@@ -217,6 +239,14 @@
       "</div>" +
 
       '<div id="action-msg" class="status-msg" style="margin-bottom:12px"></div>' +
+
+      // Pane 0: Clarification Q&A Builder
+      '<form id="act-qa" class="action-pane form-grid">' +
+      '<div class="field full"><label>确认单标题</label><input id="qa-title" type="text" required value="预审指标与技术路线确认单"></div>' +
+      '<div class="field full"><label>工程师初步分析说明（例如口径物理上限、权衡背景）</label><textarea id="qa-intro" style="min-height:68px" placeholder="例如：已核算理想口径增益上限，以下 3 项指标与工艺路线需您拍板确认后再给出精确报价与模型路线："></textarea></div>' +
+      '<div class="field full"><label>问题清单（每行 1 题；写「问题 | 选项A / 选项B / 选项C」自动生成选择题，不带 | 则为文本填空题）</label><textarea id="qa-lines" style="min-height:120px" required placeholder="基板材料与成本倾向？ | Rogers RO4350B（性能优先） / 国产 PTFE 或 FR4（成本优先） / 由工程师推荐\n若物理口径受限，优先保哪项指标？ | 优先保带宽与驻波 / 优先保法向增益 / 允许适度放大尺寸\n馈电接口及机械安装边界是否有硬性限制？"></textarea></div>' +
+      '<div class="field full"><button type="submit" class="btn btn-primary">发出确认单并邮件通知客户在线回复</button></div>' +
+      "</form>" +
 
       // Pane 1: Quote
       '<form id="act-quote" class="action-pane' + (defaultTab === "act-quote" ? " active" : "") + ' form-grid">' +
@@ -323,6 +353,30 @@
     qTotal.addEventListener("input", updateCalcHint);
     qDeposit.addEventListener("input", updateCalcHint);
     updateCalcHint();
+
+    // Submit Clarification Q&A
+    document.getElementById("act-qa").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var rawLines = document.getElementById("qa-lines").value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      var questions = rawLines.map(function (line) {
+        var parts = line.split(/[|｜]/);
+        var qText = parts[0].trim();
+        var opts = parts.length > 1 ? parts.slice(1).join("|").split(/[\/／]/).map(function (x) { return x.trim(); }).filter(Boolean) : [];
+        return { question: qText, options: opts, required: true };
+      }).filter(function (q) { return Boolean(q.question); });
+      if (!questions.length) { showMsg("请至少输入 1 个问题。", true); return; }
+      try {
+        await adminFetch("/api/admin/orders/" + encodeURIComponent(o.order_no) + "/clarifications", {
+          method: "POST",
+          body: {
+            title: document.getElementById("qa-title").value.trim(),
+            intro: document.getElementById("qa-intro").value.trim(),
+            questions: questions
+          }
+        });
+        await refreshOrders(true);
+      } catch (err) { showMsg(err.message, true); }
+    });
 
     // Submit Quote
     document.getElementById("act-quote").addEventListener("submit", async function (e) {

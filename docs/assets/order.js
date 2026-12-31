@@ -1,20 +1,48 @@
 (function () {
-  var API_CANDIDATES = [
-    "https://api.woodybuendia.site",
-    "https://hfss-order-api.woodybuendia.workers.dev"
-  ];
+  /* ---------- Synchronous URL Credential Scrubbing (SEC-04 & SEC-17) ---------- */
+  /* Runs immediately before any async call or deferred module telemetry script */
+  var bootOrderNo = "";
+  var bootToken = "";
+  var bootTab = "";
+  (function captureAndScrubUrl() {
+    try {
+      var hashRaw = (window.location.hash || "").replace(/^#/, "");
+      var hashParams = new URLSearchParams(hashRaw);
+      var queryParams = new URLSearchParams(window.location.search || "");
+
+      bootOrderNo = (hashParams.get("order") || queryParams.get("order") || "").trim();
+      bootToken = (hashParams.get("token") || queryParams.get("token") || "").trim();
+      bootTab = (hashParams.get("tab") || queryParams.get("tab") || "").trim();
+
+      var shouldScrub = Boolean(bootOrderNo || bootToken || bootTab);
+      if (shouldScrub && window.history && window.history.replaceState) {
+        var cleanUrl = new URL(window.location.href);
+        cleanUrl.searchParams.delete("order");
+        cleanUrl.searchParams.delete("token");
+        cleanUrl.searchParams.delete("tab");
+        cleanUrl.hash = "";
+        window.history.replaceState(null, "", cleanUrl.pathname + cleanUrl.search);
+      }
+    } catch (e) {}
+    // Purge legacy permanent localStorage plaintext tokens from older versions (SEC-10)
+    try {
+      localStorage.removeItem("hfss-ai-recent-orders");
+    } catch (e) {}
+  })();
+
+  var API_BASE = "https://api.woodybuendia.site";
   var TURNSTILE_SITEKEY = "0x4AAAAAAHI9JZGdjxx2Oauo";
   var PAYMENT_QR = {
     wechat: "img/pay-wechat.png",
     alipay: "img/pay-alipay.jpg"
   };
 
-  var activeApiBase = API_CANDIDATES[1];
-  var apiInfo = { ok: false, r2_enabled: false, turnstile_enabled: true };
+  var apiInfo = { ok: false, r2_enabled: false };
   var currentOrder = null;
   var currentToken = "";
   var turnstileToken = "";
   var turnstileWidgetId = null;
+  var recentTokenMap = Object.create(null);
 
   function isZh() {
     return document.body.getAttribute("data-lang") === "zh";
@@ -25,11 +53,23 @@
   }
 
   function escapeHtml(str) {
-    return String(str || "")
+    return String(str ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function safeHttpUrl(raw) {
+    var s = String(raw || "").trim();
+    if (!/^https?:\/\//i.test(s)) return "";
+    try {
+      var u = new URL(s);
+      return (u.protocol === "https:" || u.protocol === "http:") ? u.toString() : "";
+    } catch (e) {
+      return "";
+    }
   }
 
   function fmtDate(iso) {
@@ -42,40 +82,31 @@
     }
   }
 
-  /* ---------- API Endpoint Discovery ---------- */
-  async function probeEndpoint(base) {
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 3000);
-    try {
-      var res = await fetch(base + "/api/health", { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (!res.ok) return null;
-      var data = await res.json();
-      if (data && data.ok) return { base: base, info: data };
-    } catch (e) {
-      clearTimeout(timer);
-    }
-    return null;
-  }
-
+  /* ---------- API Health Check ---------- */
   async function detectApi() {
     var pill = document.getElementById("api-status-pill");
     var label = document.getElementById("api-status-text");
-    for (var i = 0; i < API_CANDIDATES.length; i++) {
-      var hit = await probeEndpoint(API_CANDIDATES[i]);
-      if (hit) {
-        activeApiBase = hit.base;
-        apiInfo = hit.info;
-        if (pill) {
-          pill.classList.remove("offline");
-          pill.classList.add("online");
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 4000);
+    try {
+      var res = await fetch(API_BASE + "/api/health", { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        var data = await res.json();
+        if (data && data.ok) {
+          apiInfo = data;
+          if (pill) {
+            pill.classList.remove("offline");
+            pill.classList.add("online");
+          }
+          if (label) {
+            label.textContent = "Cloudflare API · api.woodybuendia.site";
+          }
+          return;
         }
-        if (label) {
-          var host = activeApiBase.replace(/^https?:\/\//, "");
-          label.textContent = "Cloudflare API · " + host;
-        }
-        return;
       }
+    } catch (e) {
+      clearTimeout(timer);
     }
     if (pill) {
       pill.classList.remove("online");
@@ -86,13 +117,74 @@
     }
   }
 
-  async function apiFetch(path, options) {
-    var resp = await fetch(activeApiBase + path, options || {});
+  async function apiFetch(path, options, orderToken) {
+    var opts = Object.assign({}, options || {});
+    var headers = Object.assign({}, opts.headers || {});
+    if (orderToken) {
+      headers["X-Order-Token"] = orderToken;
+    }
+    opts.headers = headers;
+    var resp = await fetch(API_BASE + path, opts);
     var data = await resp.json().catch(function () { return {}; });
     if (!resp.ok) {
       throw new Error(data.error || ("HTTP " + resp.status));
     }
     return data;
+  }
+
+  function parseFilenameFromDisposition(disp, fallbackName) {
+    if (!disp) return fallbackName;
+    var star = disp.match(/filename\*\s*=\s*UTF-8''([^;\s]+)/i);
+    if (star && star[1]) {
+      try { return decodeURIComponent(star[1]); } catch (e) {}
+    }
+    var plain = disp.match(/filename\s*=\s*"([^"]+)"/i) || disp.match(/filename\s*=\s*([^;\s]+)/i);
+    if (plain && plain[1]) return plain[1];
+    return fallbackName;
+  }
+
+  async function downloadProtectedFile(orderNo, role, btnEl) {
+    if (!currentToken) return;
+    var origText = btnEl ? btnEl.textContent : "";
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.textContent = t("下载中...", "Downloading...");
+    }
+    try {
+      var resp = await fetch(
+        API_BASE + "/api/orders/" + encodeURIComponent(orderNo) + "/files/" + encodeURIComponent(role),
+        { headers: { "X-Order-Token": currentToken } }
+      );
+      if (!resp.ok) {
+        var errJson = await resp.json().catch(function () { return {}; });
+        throw new Error(errJson.error || ("HTTP " + resp.status));
+      }
+      var blob = await resp.blob();
+      var fname = parseFilenameFromDisposition(
+        resp.headers.get("Content-Disposition"),
+        orderNo + "_" + role + ".zip"
+      );
+      var blobUrl = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = fname;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 5000);
+    } catch (err) {
+      var errBox = document.getElementById("track-error");
+      if (errBox) {
+        errBox.textContent = err.message || t("文件下载失败。", "Download failed.");
+        errBox.classList.add("show");
+      }
+    } finally {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.textContent = origText;
+      }
+    }
   }
 
   /* ---------- Portal Tab Switcher ---------- */
@@ -145,11 +237,11 @@
     });
   };
 
-  /* ---------- Local Recent Orders (convenience only) ---------- */
-  var STORAGE_KEY = "hfss-ai-recent-orders";
+  /* ---------- Session-Scoped Recent Orders (SEC-10: sessionStorage + clear button + no DOM data-tok) ---------- */
+  var SESSION_STORAGE_KEY = "hfss-ai-session-orders";
   function loadRecentOrders() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "[]");
     } catch (e) {
       return [];
     }
@@ -158,30 +250,51 @@
     try {
       var arr = loadRecentOrders().filter(function (x) { return x.order_no !== orderNo; });
       arr.unshift({ order_no: orderNo, token: token, saved_at: new Date().toISOString() });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr.slice(0, 6)));
+      sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(arr.slice(0, 6)));
       renderRecentChips();
     } catch (e) {}
+  }
+  function clearRecentOrders() {
+    recentTokenMap = Object.create(null);
+    try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (e) {}
+    try { localStorage.removeItem("hfss-ai-recent-orders"); } catch (e) {}
+    renderRecentChips();
   }
   function renderRecentChips() {
     var wrap = document.getElementById("recent-orders-wrap");
     if (!wrap) return;
     var arr = loadRecentOrders();
+    recentTokenMap = Object.create(null);
     if (!arr.length) {
       wrap.innerHTML = "";
       return;
     }
-    var html = '<span style="font-size:12.5px;color:var(--muted)">' + t("本机最近订单：", "Recent on this browser:") + "</span>";
+    var html = '<span style="font-size:12.5px;color:var(--muted)">' + t("当前会话已查订单：", "Current tab session:") + "</span>";
     arr.forEach(function (item) {
-      html += '<button type="button" class="recent-chip" data-no="' + escapeHtml(item.order_no) + '" data-tok="' + escapeHtml(item.token) + '">' + escapeHtml(item.order_no) + "</button>";
+      if (item && item.order_no && item.token) {
+        recentTokenMap[item.order_no] = item.token;
+        html += '<button type="button" class="recent-chip" data-no="' + escapeHtml(item.order_no) + '">' + escapeHtml(item.order_no) + "</button>";
+      }
     });
+    html += '<button type="button" id="clear-recent-btn" class="recent-chip" style="border-style:dashed;color:var(--muted)">' + t("清除记录", "Clear") + "</button>";
     wrap.innerHTML = html;
-    wrap.querySelectorAll(".recent-chip").forEach(function (chip) {
+
+    wrap.querySelectorAll(".recent-chip[data-no]").forEach(function (chip) {
       chip.addEventListener("click", function () {
-        document.getElementById("q-order-no").value = chip.getAttribute("data-no");
-        document.getElementById("q-token").value = chip.getAttribute("data-tok");
-        fetchAndRenderOrder(chip.getAttribute("data-no"), chip.getAttribute("data-tok"));
+        var no = chip.getAttribute("data-no");
+        var tok = recentTokenMap[no] || "";
+        if (!no || !tok) return;
+        document.getElementById("q-order-no").value = no;
+        document.getElementById("q-token").value = tok;
+        fetchAndRenderOrder(no, tok);
       });
     });
+    var clrBtn = document.getElementById("clear-recent-btn");
+    if (clrBtn) {
+      clrBtn.addEventListener("click", function () {
+        clearRecentOrders();
+      });
+    }
   }
 
   /* ---------- Submit New Order ---------- */
@@ -203,10 +316,20 @@
         return;
       }
 
-      if (apiInfo.turnstile_enabled && !turnstileToken) {
+      if (!turnstileToken) {
         errBox.textContent = t(
           "请等待上方人机验证（Cloudflare Turnstile）完成勾选后再提交。",
           "Please complete the Cloudflare Turnstile verification check before submitting."
+        );
+        errBox.classList.add("show");
+        return;
+      }
+
+      var rawUrlField = document.getElementById("f-url").value.trim();
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(rawUrlField) && !/^https?:\/\//i.test(rawUrlField) && !/^doi:\s*10\./i.test(rawUrlField)) {
+        errBox.textContent = t(
+          "参考链接仅支持 https:// 或 http:// 网址（或直接粘贴论文 DOI 编号）。",
+          "Reference links must start with https:// or http:// (or paste a plain DOI)."
         );
         errBox.classList.add("show");
         return;
@@ -232,7 +355,7 @@
           size_limit_mm: document.getElementById("f-size").value.trim(),
           substrate_pref: document.getElementById("f-sub").value.trim(),
           deliverables: document.getElementById("f-deliv").value.trim(),
-          external_file_url: document.getElementById("f-url").value.trim()
+          external_file_url: rawUrlField
         }
       };
 
@@ -248,13 +371,14 @@
         });
 
         saveRecentOrder(data.order_no, data.access_token);
-        var localQueryUrl = window.location.origin + window.location.pathname +
-          "?order=" + encodeURIComponent(data.order_no) +
+        var localFragmentUrl = window.location.origin + window.location.pathname +
+          "#order=" + encodeURIComponent(data.order_no) +
           "&token=" + encodeURIComponent(data.access_token);
+        var displayUrl = data.query_url || localFragmentUrl;
 
         document.getElementById("r-order-no").textContent = data.order_no;
         document.getElementById("r-token").textContent = data.access_token;
-        document.getElementById("r-url").textContent = data.query_url || localQueryUrl;
+        document.getElementById("r-url").textContent = displayUrl;
 
         var openBtn = document.getElementById("r-open-tracker");
         openBtn.onclick = function () {
@@ -266,7 +390,7 @@
 
         var copyBtn = document.getElementById("r-copy-link");
         copyBtn.onclick = function () {
-          var txt = "Order: " + data.order_no + "\nToken: " + data.access_token + "\nLink: " + (data.query_url || localQueryUrl);
+          var txt = "Order: " + data.order_no + "\nToken: " + data.access_token + "\nLink: " + displayUrl;
           if (navigator.clipboard) navigator.clipboard.writeText(txt);
           copyBtn.textContent = t("已复制 ✓", "Copied ✓");
           setTimeout(function () { copyBtn.textContent = t("复制单号与专属链接", "Copy Order & Link"); }, 1800);
@@ -346,9 +470,9 @@
         '<div class="kv-list">' +
         '<div class="k">' + t("核定档位", "Confirmed Tier") + '</div><div class="v"><code>' + escapeHtml(q.confirmed_tier) + "</code> " + escapeHtml(q.tier_info ? (isZh() ? q.tier_info.name_zh : q.tier_info.name_en) : "") + "</div>" +
         '<div class="k">' + t("付款模式", "Payment Mode") + '</div><div class="v">' + escapeHtml(modeMap[q.payment_mode] || q.payment_mode) + "</div>" +
-        '<div class="k">' + t("总价", "Total") + '</div><div class="v"><strong>¥' + q.total_price_cny + "</strong></div>" +
-        '<div class="k">' + t("启动款 / 预付", "Upfront Deposit") + '</div><div class="v"><strong>¥' + q.deposit_cny + "</strong>" + (o.payment.deposit_confirmed_at ? " (" + t("已核实", "Verified") + ")" : "") + "</div>" +
-        '<div class="k">' + t("尾款", "Balance") + '</div><div class="v">' + (o.payment.balance_waived ? t("¥0（已按 Token 兜底条款免收）", "¥0 (Waived under Token floor)") : ("¥" + q.balance_cny + (o.payment.balance_confirmed_at ? " (" + t("已核实", "Verified") + ")" : ""))) + "</div>" +
+        '<div class="k">' + t("总价", "Total") + '</div><div class="v"><strong>¥' + escapeHtml(q.total_price_cny) + "</strong></div>" +
+        '<div class="k">' + t("启动款 / 预付", "Upfront Deposit") + '</div><div class="v"><strong>¥' + escapeHtml(q.deposit_cny) + "</strong>" + (o.payment.deposit_confirmed_at ? " (" + t("已核实", "Verified") + ")" : "") + "</div>" +
+        '<div class="k">' + t("尾款", "Balance") + '</div><div class="v">' + (o.payment.balance_waived ? t("¥0（已按 Token 兜底条款免收）", "¥0 (Waived under Token floor)") : ("¥" + escapeHtml(q.balance_cny) + (o.payment.balance_confirmed_at ? " (" + t("已核实", "Verified") + ")" : ""))) + "</div>" +
         '<div class="k">' + t("工程师预审说明", "Pre-Review Notes") + '</div><div class="v">' + escapeHtml(q.quote_notes || "-") + "</div>" +
         "</div>" +
         (q.token_floor_applies ? '<div class="clause-box" style="margin:14px 0 0"><span class="clause-badge">L3/L4</span><div>' + escapeHtml(q.token_floor_clause_zh) + "</div></div>" : "") +
@@ -361,7 +485,7 @@
         "</div>";
     }
 
-    // Payment action box (when quoted, or preview_ready with remaining balance > 0)
+    // Payment action box
     var payActionHtml = "";
     var dueAmount = o.status === "quoted"
       ? Number((o.quote && o.quote.deposit_cny) || 0)
@@ -384,6 +508,17 @@
         if (PAYMENT_QR.alipay) qrHtml += '<div class="qr-box"><img src="' + PAYMENT_QR.alipay + '" alt="Alipay">' + t("支付宝扫码付款", "Alipay") + "</div>";
         qrHtml += "</div>";
       }
+      var termsConsentHtml = "";
+      if (o.agreed_terms === false) {
+        termsConsentHtml =
+          '<div class="field full">' +
+          '<label class="terms-check" style="padding:10px 12px">' +
+          '<input id="pay-agree-terms" type="checkbox" required>' +
+          "<span>" + t(
+            "我已阅读并同意 L1–L4 阶梯报价规则与 L3/L4 Token 兜底条款（预付款作为算力与 Token 启动费不退；若物理受限无法同时满足全部指标，交付最优方案与瓶颈分析报告并免收尾款）。",
+            "I agree to the L1–L4 pricing rules and L3/L4 Token floor clause (upfront deposit is non-refundable; remaining balance is waived with best-effort design & bottleneck analysis if physical limits prevent hitting every target simultaneously)."
+          ) + "</span></label></div>";
+      }
       payActionHtml =
         '<div class="sub-card full" style="border-color:var(--accent-border)">' +
         "<h3>" + t("支付" + stageLabel + "（应付 ¥" + dueAmount + "）", "Pay " + stageLabel + " (Due: ¥" + dueAmount + ")") + "</h3>" +
@@ -392,14 +527,15 @@
         qrHtml +
         '<form id="report-pay-form" class="form-grid" style="margin-top:12px">' +
         '<div class="field"><label>' + t("付款渠道", "Method") + '</label><select id="pay-method"><option value="wechat">' + t("微信支付", "WeChat Pay") + '</option><option value="alipay">' + t("支付宝", "Alipay") + '</option><option value="bank">' + t("银行转账", "Bank Transfer") + '</option><option value="other">' + t("其他", "Other") + "</option></select></div>" +
-        '<div class="field"><label>' + t("实付金额（元）", "Amount Paid (CNY)") + '</label><input id="pay-amount" type="number" min="1" value="' + dueAmount + '" required></div>' +
-        '<div class="field full"><label>' + t("核账信息（转账备注 / 付款人昵称 / 流水后四位）", "Transfer Reference (Memo / Payer Name / Last 4 Digits)") + '</label><input id="pay-ref" type="text" required placeholder="' + escapeHtml(o.order_no) + '"></div>' +
+        '<div class="field"><label>' + t("实付金额（元）", "Amount Paid (CNY)") + '</label><input id="pay-amount" type="number" min="1" max="1000000" step="1" value="' + dueAmount + '" required></div>' +
+        '<div class="field full"><label>' + t("核账信息（转账备注 / 付款人昵称 / 流水后四位）", "Transfer Reference (Memo / Payer Name / Last 4 Digits)") + '</label><input id="pay-ref" type="text" maxlength="100" required placeholder="' + escapeHtml(o.order_no) + '"></div>' +
+        termsConsentHtml +
         '<div class="field full"><div class="form-actions"><button type="submit" class="btn btn-primary" id="pay-submit-btn">' + t("我已支付，提交核账", "Submit Payment Notification") + '</button><span id="pay-msg" style="font-size:13.5px"></span></div></div>' +
         "</form>" +
         "</div>";
     }
 
-    // Preview card
+    // Preview card (Header-authenticated Blob download, zero ?token= in URL)
     var previewHtml = "";
     if (o.preview) {
       previewHtml =
@@ -407,31 +543,32 @@
         "<h3>" + t("脱敏验收指标与曲线", "Desensitized Verification Preview") + "</h3>" +
         '<p style="margin:0 0 10px;white-space:pre-wrap;font-size:14px">' + escapeHtml(o.preview.summary) + "</p>" +
         (o.preview.has_r2_file
-          ? '<a class="btn btn-secondary" href="' + activeApiBase + "/api/orders/" + encodeURIComponent(o.order_no) + "/files/preview?token=" + encodeURIComponent(currentToken) + '" target="_blank" rel="noopener">' + t("下载脱敏验收曲线包", "Download Preview Package") + "</a>"
+          ? '<button type="button" class="btn btn-secondary r2-dl-btn" data-dl-role="preview">' + t("下载脱敏验收曲线包", "Download Preview Package") + "</button>"
           : "") +
         "</div>";
     }
 
-    // Final Delivery card
+    // Final Delivery card (strictly validated http(s) URL + noreferrer + Header-authenticated R2 Blob download)
     var deliveryHtml = "";
     if (o.delivery) {
+      var validDelivUrl = safeHttpUrl(o.delivery.delivery_url);
       deliveryHtml =
         '<div class="sub-card full" style="background:var(--pass-soft);border-color:rgba(15,118,110,0.35)">' +
         "<h3>" + (o.delivery.best_effort_waived_balance ? t("最终交付包（Token 兜底条款结单 · 已免收尾款）", "Final Delivery (Best-Effort Token Floor · Balance Waived)") : t("最终交付包（已开放下载）", "Final Delivery Package (Unlocked)")) + "</h3>" +
         '<p style="margin:0 0 12px;white-space:pre-wrap;font-size:14px">' + escapeHtml(o.delivery.summary) + "</p>" +
         '<div class="form-actions">' +
-        (o.delivery.delivery_url ? '<a class="btn btn-primary" href="' + escapeHtml(o.delivery.delivery_url) + '" target="_blank" rel="noopener">' + t("打开交付下载链接 ↗", "Open Delivery Link ↗") + "</a>" : "") +
-        (o.delivery.has_r2_file ? '<a class="btn btn-primary" href="' + activeApiBase + "/api/orders/" + encodeURIComponent(o.order_no) + "/files/deliverable?token=" + encodeURIComponent(currentToken) + '" target="_blank" rel="noopener">' + t("下载云端交付包", "Download Deliverable File") + "</a>" : "") +
+        (validDelivUrl ? '<a class="btn btn-primary" href="' + escapeHtml(validDelivUrl) + '" target="_blank" rel="noopener noreferrer">' + t("打开交付下载链接 ↗", "Open Delivery Link ↗") + "</a>" : "") +
+        (o.delivery.has_r2_file ? '<button type="button" class="btn btn-primary r2-dl-btn" data-dl-role="deliverable">' + t("下载云端交付包", "Download Deliverable File") + "</button>" : "") +
         "</div>" +
         "</div>";
     }
 
-    // Optional R2 uploader (auto-visible once R2 is enabled!)
+    // Optional R2 uploader
     var uploadHtml = "";
     if (apiInfo.r2_enabled && !["rejected", "cancelled", "completed", "closed_best_effort"].includes(o.status)) {
       uploadHtml =
         '<div class="sub-card full">' +
-        "<h3>" + t("上传补充资料 / 付款凭证（R2 云存储）", "Upload Reference File / Payment Proof (R2)") + "</h3>" +
+        "<h3>" + t("上传补充资料 / 付款凭证（单文件 ≤ 10 MB，最多 3 个文件）", "Upload Reference File / Payment Proof (<= 10 MB, max 3 files)") + "</h3>" +
         '<div class="form-actions">' +
         '<input type="file" id="r2-file-input">' +
         '<select id="r2-file-role" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--ink)"><option value="customer_input">' + t("参考资料 (PDF/STEP/图片)", "Reference Material") + '</option><option value="payment_proof">' + t("付款截图", "Payment Screenshot") + "</option></select>" +
@@ -458,21 +595,23 @@
     var clars = o.clarifications || [];
     if (clars.length) {
       clarHtml = clars.slice().reverse().map(function (c) {
+        if (c.status === "superseded" && !c.answers) return "";
         var qs = c.questions || [];
-        if (c.status === "awaiting_customer") {
+        if (c.status === "awaiting_customer" && o.status === "awaiting_clarification") {
           var qFields = qs.map(function (q, idx) {
+            var safeQid = String(q.id || "").replace(/[^a-zA-Z0-9_-]/g, "");
             var inputHtml = "";
             if (q.options && q.options.length) {
               inputHtml = '<div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">' +
                 q.options.map(function (opt, oIdx) {
                   return '<label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface);cursor:pointer;font-size:13.8px">' +
-                    '<input type="radio" name="clar-' + c.id + "-" + escapeHtml(q.id) + '" value="' + escapeHtml(opt) + '"' + (oIdx === 0 ? " required" : "") + ' style="width:16px;height:16px;accent-color:var(--accent)">' +
+                    '<input type="radio" name="clar-' + Number(c.id) + "-" + escapeHtml(safeQid) + '" value="' + escapeHtml(opt) + '"' + (oIdx === 0 ? " required" : "") + ' style="width:16px;height:16px;accent-color:var(--accent)">' +
                     "<span>" + escapeHtml(opt) + "</span></label>";
                 }).join("") +
-                '<input type="text" class="clar-note" data-qid="' + escapeHtml(q.id) + '" placeholder="' + t("可选补充说明（如具体数值或工艺要求）", "Optional note or specific value") + '" style="margin-top:2px">' +
+                '<input type="text" class="clar-note" data-qid="' + escapeHtml(safeQid) + '" maxlength="600" placeholder="' + t("可选补充说明（如具体数值或工艺要求）", "Optional note or specific value") + '" style="margin-top:2px">' +
                 "</div>";
             } else {
-              inputHtml = '<textarea class="clar-text" data-qid="' + escapeHtml(q.id) + '" required style="min-height:64px;margin-top:6px" placeholder="' + t("请填写您的确认意见或具体指标要求...", "Enter your confirmation or target specification...") + '"></textarea>';
+              inputHtml = '<textarea class="clar-text" data-qid="' + escapeHtml(safeQid) + '" maxlength="1000" required style="min-height:64px;margin-top:6px" placeholder="' + t("请填写您的确认意见或具体指标要求...", "Enter your confirmation or target specification...") + '"></textarea>';
             }
             return '<div class="field full" style="padding:12px 14px;border:1px solid var(--border);border-radius:10px;background:var(--surface)">' +
               '<label style="font-size:14px;color:var(--ink)">' + (idx + 1) + ". " + escapeHtml(q.question) + '<span class="req-star">*</span></label>' +
@@ -485,7 +624,7 @@
             '<h3 style="margin:0;color:var(--copper)">' + t("待您确认：", "Action Required: ") + escapeHtml(c.title) + "（" + t("第 " + c.round_no + " 轮", "Round " + c.round_no) + "）</h3>" +
             '<span class="status-badge warn">' + t("等待您的回复", "Awaiting Your Reply") + "</span></div>" +
             (c.intro ? '<p style="margin:0 0 12px;font-size:13.8px;white-space:pre-wrap;color:var(--ink-2)">' + escapeHtml(c.intro) + "</p>" : "") +
-            '<form class="clar-answer-form form-grid" data-clar-id="' + c.id + '">' +
+            '<form class="clar-answer-form form-grid" data-clar-id="' + Number(c.id) + '">' +
             qFields +
             '<div class="field full"><div class="form-actions">' +
             '<button type="submit" class="btn btn-primary">' + t("提交确认回复", "Submit Confirmation") + "</button>" +
@@ -538,6 +677,13 @@
 
     container.classList.add("show");
 
+    // Bind Header-authenticated R2 file download buttons
+    container.querySelectorAll(".r2-dl-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        downloadProtectedFile(o.order_no, btn.getAttribute("data-dl-role"), btn);
+      });
+    });
+
     // Bind clarification Q&A forms
     container.querySelectorAll(".clar-answer-form").forEach(function (cForm) {
       cForm.addEventListener("submit", async function (ev) {
@@ -549,23 +695,28 @@
         if (!targetClar) return;
 
         var answers = (targetClar.questions || []).map(function (q) {
+          var safeQid = String(q.id || "").replace(/[^a-zA-Z0-9_-]/g, "");
           if (q.options && q.options.length) {
-            var checked = cForm.querySelector('input[name="clar-' + clarId + "-" + q.id + '"]:checked');
-            var noteEl = cForm.querySelector('.clar-note[data-qid="' + q.id + '"]');
+            var checked = cForm.querySelector('input[name="clar-' + clarId + "-" + safeQid + '"]:checked');
+            var noteEl = cForm.querySelector('.clar-note[data-qid="' + safeQid + '"]');
             return { id: q.id, answer: checked ? checked.value : "", note: noteEl ? noteEl.value.trim() : "" };
           }
-          var ta = cForm.querySelector('.clar-text[data-qid="' + q.id + '"]');
+          var ta = cForm.querySelector('.clar-text[data-qid="' + safeQid + '"]');
           return { id: q.id, answer: ta ? ta.value.trim() : "", note: "" };
         });
 
         btn.disabled = true;
         msg.textContent = t("正在提交确认回复...", "Submitting...");
         try {
-          await apiFetch("/api/orders/" + encodeURIComponent(o.order_no) + "/clarifications/" + clarId + "/answer?token=" + encodeURIComponent(currentToken), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ answers: answers })
-          });
+          await apiFetch(
+            "/api/orders/" + encodeURIComponent(o.order_no) + "/clarifications/" + clarId + "/answer",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ answers: answers })
+            },
+            currentToken
+          );
           await fetchAndRenderOrder(o.order_no, currentToken);
         } catch (err) {
           msg.textContent = err.message;
@@ -581,18 +732,28 @@
         ev.preventDefault();
         var btn = document.getElementById("pay-submit-btn");
         var msg = document.getElementById("pay-msg");
+        var agreeBox = document.getElementById("pay-agree-terms");
+        if (agreeBox && !agreeBox.checked) {
+          msg.textContent = t("请先勾选确认报价规则与 Token 兜底条款。", "Please accept the pricing and Token floor terms first.");
+          return;
+        }
         btn.disabled = true;
         msg.textContent = t("正在提交核账信息...", "Submitting...");
         try {
-          await apiFetch("/api/orders/" + encodeURIComponent(o.order_no) + "/report-payment?token=" + encodeURIComponent(currentToken), {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              method: document.getElementById("pay-method").value,
-              amount_cny: Number(document.getElementById("pay-amount").value),
-              transfer_ref: document.getElementById("pay-ref").value.trim()
-            })
-          });
+          await apiFetch(
+            "/api/orders/" + encodeURIComponent(o.order_no) + "/report-payment",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                method: document.getElementById("pay-method").value,
+                amount_cny: Number(document.getElementById("pay-amount").value),
+                transfer_ref: document.getElementById("pay-ref").value.trim(),
+                agreed_terms: true
+              })
+            },
+            currentToken
+          );
           await fetchAndRenderOrder(o.order_no, currentToken);
         } catch (err) {
           msg.textContent = err.message;
@@ -601,7 +762,7 @@
       });
     }
 
-    // Bind R2 file uploader if present
+    // Bind R2 file uploader if present (SEC-06 & SEC-19: <= 10MB check + URL-encoded X-Filename + X-Order-Token)
     var upBtn = document.getElementById("r2-upload-btn");
     if (upBtn) {
       upBtn.addEventListener("click", async function () {
@@ -613,19 +774,24 @@
           return;
         }
         var file = input.files[0];
+        if (file.size > 10 * 1024 * 1024) {
+          msg.textContent = t("单文件不能超过 10 MB。", "File size must not exceed 10 MB.");
+          return;
+        }
         upBtn.disabled = true;
         msg.textContent = t("上传中...", "Uploading...");
         try {
           await apiFetch(
-            "/api/orders/" + encodeURIComponent(o.order_no) + "/attachments?token=" + encodeURIComponent(currentToken) + "&role=" + encodeURIComponent(role) + "&filename=" + encodeURIComponent(file.name),
+            "/api/orders/" + encodeURIComponent(o.order_no) + "/attachments?role=" + encodeURIComponent(role),
             {
               method: "POST",
               headers: {
-                "Content-Type": file.type || "application/octet-stream",
-                "X-Filename": file.name
+                "Content-Type": "application/octet-stream",
+                "X-Filename": encodeURIComponent(file.name)
               },
               body: file
-            }
+            },
+            currentToken
           );
           await fetchAndRenderOrder(o.order_no, currentToken);
         } catch (err) {
@@ -647,7 +813,11 @@
     }
     currentToken = token.trim();
     try {
-      var data = await apiFetch("/api/orders/" + encodeURIComponent(orderNo.trim()) + "?token=" + encodeURIComponent(currentToken));
+      var data = await apiFetch(
+        "/api/orders/" + encodeURIComponent(orderNo.trim()),
+        { method: "GET" },
+        currentToken
+      );
       saveRecentOrder(data.order_no, currentToken);
       renderOrderDetail(data);
     } catch (err) {
@@ -686,9 +856,9 @@
       "f-size": [ "例如：总厚度 ≤ 4 mm，间距 ≤ 0.5λ", "e.g. Profile <= 4 mm, pitch <= 0.5 lambda" ],
       "f-sub": [ "例如：Rogers RO4350B / FR4 / 全金属 CNC", "e.g. Rogers RO4350B / FR4 / CNC Aluminum" ],
       "f-deliv": [ "例如：参数化 .aedt 工程 + Word 全波仿真报告", "e.g. Parametric .aedt project + Word report" ],
-      "f-url": [ "可粘贴论文 DOI、草图网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）", "Paste paper DOI or cloud link (direct R2 upload unlocks once enabled)" ],
+      "f-url": [ "可粘贴论文 DOI 或 https:// 网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）", "Paste paper DOI or https:// cloud link (direct R2 upload unlocks once enabled)" ],
       "f-reqs": [ "请说明核心验收指标、不可更改的结构边界、工期要求或参考专利/论文要点（至少 10 字）。", "Describe key RF targets, hard mechanical bounds, timeline, or paper/patent notes (min 10 chars)." ],
-      "q-order-no": [ "HFSS-20261230-XXXXXX", "HFSS-20261230-XXXXXX" ],
+      "q-order-no": [ "HFSS-20261231-XXXXXXXX", "HFSS-20261231-XXXXXXXX" ],
       "q-token": [ "下单时生成的 48 位查询码", "48-char access token from submission" ]
     };
     Object.keys(phMap).forEach(function (id) {
@@ -711,7 +881,6 @@
     }
   }
 
-  /* ---------- Re-render dynamic tracker text on language change ---------- */
   ["lang-en", "lang-zh"].forEach(function (id) {
     var btn = document.getElementById(id);
     if (btn) {
@@ -731,15 +900,12 @@
     renderRecentChips();
     await detectApi();
     try {
-      var params = new URLSearchParams(window.location.search);
-      var qOrder = params.get("order");
-      var qTok = params.get("token");
-      if (qOrder && qTok) {
-        document.getElementById("q-order-no").value = qOrder;
-        document.getElementById("q-token").value = qTok;
+      if (bootOrderNo && bootToken) {
+        document.getElementById("q-order-no").value = bootOrderNo;
+        document.getElementById("q-token").value = bootToken;
         switchPortalTab("pane-track");
-        await fetchAndRenderOrder(qOrder, qTok);
-      } else if (params.get("tab") === "track") {
+        await fetchAndRenderOrder(bootOrderNo, bootToken);
+      } else if (bootTab === "track") {
         switchPortalTab("pane-track");
       }
     } catch (e) {}

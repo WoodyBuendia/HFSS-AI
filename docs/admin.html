@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
 <title>HFSS-AI · 订单审单管理后台</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/order.css">
 <style>
@@ -107,16 +105,16 @@
     <!-- LOGIN -->
     <div id="login-card" class="panel-card login-card">
       <h1 class="panel-title">HFSS-AI 私有审单管理后台</h1>
-      <p class="panel-lead">请输入保存在本机 <code>order_system/local_cli/.env.local</code> 中的 <code>ADMIN_TOKEN</code> 登录。本页源码不含任何密钥，未登录无法读写订单。</p>
+      <p class="panel-lead">请输入管理员授权口令（<code>ADMIN_TOKEN</code>）进入审单总控台。本页源码不含任何密钥，未授权无法读写订单。</p>
       <form id="login-form" class="form-grid">
         <div class="field full">
           <label for="a-token">管理口令（ADMIN_TOKEN）</label>
-          <input id="a-token" type="password" required autocomplete="current-password" placeholder="粘贴 64 位 ADMIN_TOKEN">
+          <input id="a-token" type="password" required autocomplete="off" spellcheck="false" placeholder="粘贴管理员授权口令">
         </div>
         <div class="field full">
           <label class="terms-check" style="padding:10px 12px">
-            <input id="a-remember" type="checkbox" checked>
-            <span>在本设备浏览器记住口令（仅保存在当前手机/电脑本地，不会上传）</span>
+            <input id="a-remember" type="checkbox">
+            <span>仅在当前标签页会话内保持登录（使用 sessionStorage，关闭标签页自动清除）</span>
           </label>
         </div>
         <div class="field full">

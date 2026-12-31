@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>Self-Service Order · HFSS-AI Antenna Design &amp; Full-Wave Simulation</title>
 <meta name="description" content="Submit paid HFSS-AI custom antenna design and full-wave simulation requests with free engineering pre-review, transparent L1–L4 tier pricing, and real-time order tracking.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
 <link rel="stylesheet" href="assets/order.css">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onHfssTurnstileLoad&render=explicit" async defer></script>
@@ -38,10 +36,10 @@
     </nav>
 
     <div class="header-actions">
-      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener">
+      <a class="ext-link hide-sm" href="https://git.woodybuendia.site/" target="_blank" rel="noopener noreferrer">
         <span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span>
       </a>
-      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="ext-link hide-sm" href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
 
       <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light / dark">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
@@ -63,8 +61,8 @@
     <a href="casebook.html"><span class="en">Flagship Casebook (7 Cases)</span><span class="zh">复杂天线实战案例集（7 大案例）</span></a>
     <a href="order.html"><span class="en">Self-Service Order</span><span class="zh">自助下单与查单</span></a>
     <a href="index.html#faq"><span class="en">FAQ</span><span class="zh">常见问题</span></a>
-    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
-    <a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub ↗</a>
+    <a href="https://git.woodybuendia.site/" target="_blank" rel="noopener noreferrer"><span class="en">Old Blog ↗</span><span class="zh">旧博客 ↗</span></a>
+    <a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
   </div>
 </header>
 
@@ -375,7 +373,7 @@
           </div>
           <div class="field">
             <label for="q-token"><span class="zh">专属查询码</span><span class="en">Access Token</span></label>
-            <input id="q-token" type="text" required placeholder="下单时生成的 48 位查询码">
+            <input id="q-token" type="password" required autocomplete="off" spellcheck="false" placeholder="下单时生成的 48 位查询码">
           </div>
           <button type="submit" class="btn btn-primary" style="height:44px">
             <span class="zh">查询订单</span>
@@ -421,8 +419,8 @@
       <div class="footer-col">
         <h4><span class="en">Links</span><span class="zh">相关链接</span></h4>
         <ul>
-          <li><a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener">GitHub · HFSS-AI ↗</a></li>
-          <li><a href="https://git.woodybuendia.site/" target="_blank" rel="noopener"><span class="en">Previous Blog ↗</span><span class="zh">旧博客归档 ↗</span></a></li>
+          <li><a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener noreferrer">GitHub · HFSS-AI ↗</a></li>
+          <li><a href="https://git.woodybuendia.site/" target="_blank" rel="noopener noreferrer"><span class="en">Previous Blog ↗</span><span class="zh">旧博客归档 ↗</span></a></li>
           <li><a href="mailto:woodybuendia@gmail.com">woodybuendia@gmail.com</a></li>
         </ul>
       </div>

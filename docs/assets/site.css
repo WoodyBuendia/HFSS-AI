@@ -1211,8 +1211,8 @@ td.col-hi { font-weight: 600; color: var(--pass); }
 }
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr;
-  gap: 36px;
+  grid-template-columns: 1.55fr 1fr 1fr 0.9fr;
+  gap: 32px;
   padding-bottom: 34px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.14);
 }
@@ -1248,6 +1248,7 @@ td.col-hi { font-weight: 600; color: var(--pass); }
 .footer-col a:hover { color: #f8fafc; }
 .footer-bottom {
   padding-top: 22px;
+  padding-right: 56px;
   display: flex;
   justify-content: space-between;
   gap: 16px;

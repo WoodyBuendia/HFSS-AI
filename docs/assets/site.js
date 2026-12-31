@@ -179,7 +179,7 @@
   var tocFill = document.getElementById("toc-bar-fill");
   var tocPct = document.getElementById("toc-pct");
   var chapters = Array.prototype.slice.call(document.querySelectorAll(".chapter[id]"));
-  var sideLinks = Array.prototype.slice.call(document.querySelectorAll(".sidebar-links a, .toc-list a"));
+  var sideLinks = Array.prototype.slice.call(document.querySelectorAll(".sidebar-links a, .toc-list a, .legal-nav ul a"));
 
   function onScroll() {
     var y = window.scrollY || document.documentElement.scrollTop || 0;

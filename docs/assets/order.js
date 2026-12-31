@@ -856,8 +856,8 @@
       "f-size": [ "例如：总厚度 ≤ 4 mm，间距 ≤ 0.5λ", "e.g. Profile <= 4 mm, pitch <= 0.5 lambda" ],
       "f-sub": [ "例如：Rogers RO4350B / FR4 / 全金属 CNC", "e.g. Rogers RO4350B / FR4 / CNC Aluminum" ],
       "f-deliv": [ "例如：参数化 .aedt 工程 + Word 全波仿真报告", "e.g. Parametric .aedt project + Word report" ],
-      "f-url": [ "可粘贴论文 DOI 或 https:// 网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）", "Paste paper DOI or https:// cloud link (direct R2 upload unlocks once enabled)" ],
-      "f-reqs": [ "请说明核心验收指标、不可更改的结构边界、工期要求或参考专利/论文要点（至少 10 字）。", "Describe key RF targets, hard mechanical bounds, timeline, or paper/patent notes (min 10 chars)." ],
+      "f-url": [ "可粘贴公开论文 DOI 或自有草图网盘链接（仅作理论参考，不接专利或产品 1:1 复刻）", "Paste public paper DOI or own sketch link (background reference only; no 1:1 patent cloning)" ],
+      "f-reqs": [ "请说明核心验收指标、不可更改的结构边界、工期要求或自有结构说明（至少 10 字；仅承接原创仿真设计，不提供专利文献 1:1 复刻）。", "Describe key RF targets, hard mechanical bounds, timeline, or own structure notes (min 10 chars; original engineering only, no 1:1 patent replication)." ],
       "q-order-no": [ "HFSS-20261231-XXXXXXXX", "HFSS-20261231-XXXXXXXX" ],
       "q-token": [ "下单时生成的 48 位查询码", "48-char access token from submission" ]
     };
@@ -869,7 +869,7 @@
       UNSURE: [ "暂不确定，交由免费预审定级", "Unsure — Grade during Free Pre-Review" ],
       L1: [ "L1 · 标准单层/常规单元（300–600 元）", "L1 · Standard Single-Layer / Basic Element (¥300–600)" ],
       L2: [ "L2 · 宽带/圆极化/多层单元（800–1,800 元）", "L2 · Wideband / CP / Multi-Layer Element (¥800–1,800)" ],
-      L3: [ "L3 · 宽角相控阵周期单元/论文专利改型（1,800–3,500 元）", "L3 · Wide-Scan Phased-Array Unit / Redesign (¥1,800–3,500)" ],
+      L3: [ "L3 · 宽角相控阵周期单元/定制工程改型（1,800–3,500 元）", "L3 · Wide-Scan Phased-Array Unit / Custom Adaptation (¥1,800–3,500)" ],
       L4: [ "L4 · 有限大阵列/复杂外壳或馈网（5,000 元起单议）", "L4 · Finite Array / Feed Network / Radome (¥5,000+)" ]
     };
     if (tierSelect) {

@@ -150,12 +150,12 @@
             <span class="tier-price">¥1,800–3,500</span>
           </div>
           <h3 class="tier-name">
-            <span class="en">Wide-Scan Phased-Array Unit / Redesign</span>
-            <span class="zh">宽角相控阵周期单元 / 论文专利改型</span>
+            <span class="en">Wide-Scan Phased-Array Unit / Custom Adaptation</span>
+            <span class="zh">宽角相控阵周期单元 / 定制化工程改型</span>
           </h3>
           <p class="tier-desc">
-            <span class="en">Multi-layer dual-pol or CP unit cells requiring active VSWR &amp; AR verification across wide scan angles, or paper/patent retuning.</span>
-            <span class="zh">多层双极化或圆极化、需验证多角度扫描驻波与轴比，或论文/专利复现改频。</span>
+            <span class="en">Multi-layer dual-pol or CP unit cells requiring active VSWR &amp; AR verification across wide scan angles, or custom frequency/envelope adaptation of customer-owned designs.</span>
+            <span class="zh">多层双极化或圆极化、需验证多角度扫描驻波与轴比，或基于客户自有结构/目标指标开展定制改频与原创优化。</span>
           </p>
           <div class="tier-rule">
             <span class="en">Mandatory 30%–50% deposit (≥ ¥500); desensitized scan curves before balance &amp; model release. Token floor applies.</span>
@@ -188,6 +188,14 @@
         <div>
           <span class="zh"><strong>预审报价固定条款：</strong>对于 L3/L4 级高复杂度任务，预付款作为算力与 Token 启动费不退；若仿真因物理约束确实无法同时满足所有指标，交付最接近指标的当前最优方案与瓶颈分析报告，免收尾款。</span>
           <span class="en"><strong>Fixed L3/L4 Clause:</strong> For high-complexity L3/L4 tasks, the upfront deposit covers compute and token startup costs and is non-refundable. If physical aperture or electromagnetic constraints prevent meeting all targets simultaneously, the best achievable full-wave design and a quantitative bottleneck report are delivered with the remaining balance waived.</span>
+        </div>
+      </div>
+
+      <div class="clause-box" style="background:var(--accent-soft);border-color:var(--accent-border);margin-top:-14px">
+        <span class="clause-badge" style="background:var(--accent)"><span class="en">IP COMPLIANCE</span><span class="zh">合规与原创声明</span></span>
+        <div>
+          <span class="zh"><strong>明确不提供的服务边界：</strong>本平台仅基于客户技术指标提供原创天线设计与全波仿真服务，<strong>严禁且明确不提供任何专利文献或第三方商用产品的 1:1 复刻、逆向拆解、破解或侵权仿制服务</strong>。客户附带的公开学术论文或技术文献<strong>仅作为一般电磁理论与拓扑类别的背景参考资料</strong>，不作为 1:1 复制蓝本。详见 <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">《服务条款》</a>。</span>
+          <span class="en"><strong>Original Engineering Only — Prohibited Services:</strong> This portal delivers original custom antenna design and full-wave simulation from your RF specifications. <strong>We strictly do NOT provide 1:1 copying/replication of patents, reverse engineering, cracking, or cloning of third-party commercial products.</strong> Any public academic literature referenced by the customer serves <strong>strictly as theoretical background reference</strong>, never as a blueprint for 1:1 replication. See our <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">Terms of Service</a>.</span>
         </div>
       </div>
 
@@ -249,7 +257,7 @@
                 <option value="UNSURE">暂不确定，交由免费预审定级 / Unsure (Grade in Pre-Review)</option>
                 <option value="L1">L1 · 标准单层/常规单元（300–600 元）</option>
                 <option value="L2">L2 · 宽带/圆极化/多层单元（800–1,800 元）</option>
-                <option value="L3">L3 · 宽角相控阵周期单元/论文专利改型（1,800–3,500 元）</option>
+                <option value="L3">L3 · 宽角相控阵周期单元/定制工程改型（1,800–3,500 元）</option>
                 <option value="L4">L4 · 有限大阵列/复杂外壳或馈网（5,000 元起单议）</option>
               </select>
             </div>
@@ -295,20 +303,20 @@
               <input id="f-deliv" type="text" maxlength="200" placeholder="例如：参数化 .aedt 工程 + Word 全波仿真报告">
             </div>
             <div class="field full">
-              <label for="f-url"><span class="zh">参考论文 DOI / 资料网盘链接（选填）</span><span class="en">Reference DOI / Cloud File Link (Optional)</span></label>
-              <input id="f-url" type="text" maxlength="500" placeholder="可粘贴论文 DOI、草图网盘链接（开启 R2 后支持查单页直接上传 PDF/STEP）">
+              <label for="f-url"><span class="zh">公开学术文献 / 自有草图网盘链接（选填，仅作理论背景参考）</span><span class="en">Public Literature / Customer Sketch Link (Optional, background reference only)</span></label>
+              <input id="f-url" type="text" maxlength="500" placeholder="可粘贴公开论文 DOI 或自有草图网盘链接（仅作理论参考，不接专利或产品 1:1 复刻）">
             </div>
             <div class="field full">
               <label for="f-reqs"><span class="zh">详细需求与硬性约束说明</span><span class="en">Detailed Requirements &amp; Hard Constraints</span><span class="req-star">*</span></label>
-              <textarea id="f-reqs" required maxlength="4000" placeholder="请说明核心验收指标、不可更改的结构边界、工期要求或参考专利/论文要点（至少 10 字）。"></textarea>
+              <textarea id="f-reqs" required maxlength="4000" placeholder="请说明核心验收指标、不可更改的结构边界、工期要求或自有结构说明（至少 10 字；仅承接原创仿真设计，不提供专利文献 1:1 复刻）。"></textarea>
             </div>
 
             <div class="field full">
               <label class="terms-check">
                 <input id="f-agree" type="checkbox" required>
                 <span>
-                  <span class="zh">我已阅读并同意 <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">《服务条款》</a> 与 <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">《隐私政策》</a>，确认本自助下单仅提供付费工程服务（不含免费试用），了解 L1–L4 阶梯报价底线，并同意 <strong>L3/L4 级任务预付款作为算力与 Token 启动费不退；若因物理极限确实无法同时满足所有指标，交付当前最优方案与瓶颈分析报告并免收尾款</strong>。</span>
-                  <span class="en">I have read and agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">Privacy Policy</a>, acknowledge that this portal is for paid engineering orders only (no free trials), agree to L1–L4 tier grading, and accept the <strong>L3/L4 Token floor clause (upfront deposit is non-refundable; remaining balance is waived with best-effort design &amp; bottleneck report if physical limits prevent hitting every target simultaneously)</strong>.</span>
+                  <span class="zh">我已阅读并同意 <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">《服务条款》</a> 与 <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">《隐私政策》</a>，确认本单为合规的原创付费天线仿真需求（<strong>不要求对任何第三方专利或商用产品进行 1:1 复刻或逆向破解，附带文献仅作背景参考</strong>），了解 L1–L4 阶梯报价底线，并同意 <strong>L3/L4 级任务预付款作为算力与 Token 启动费不退；若因物理极限确实无法同时满足所有指标，交付当前最优方案与瓶颈分析报告并免收尾款</strong>。</span>
+                  <span class="en">I have read and agree to the <a href="terms.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">Privacy Policy</a>, confirm this is a lawful original paid engineering order (<strong>no 1:1 patent/product replication or reverse engineering; any cited literature is strictly background reference</strong>), agree to L1–L4 tier grading, and accept the <strong>L3/L4 Token floor clause (upfront deposit is non-refundable; remaining balance is waived with best-effort design &amp; bottleneck report if physical limits prevent hitting every target simultaneously)</strong>.</span>
                 </span>
               </label>
             </div>
@@ -421,7 +429,7 @@
         <ul>
           <li><a href="https://github.com/WoodyBuendia/HFSS-AI" target="_blank" rel="noopener noreferrer">GitHub · HFSS-AI ↗</a></li>
           <li><a href="https://git.woodybuendia.site/" target="_blank" rel="noopener noreferrer"><span class="en">Previous Blog ↗</span><span class="zh">旧博客归档 ↗</span></a></li>
-          <li><a href="mailto:woodybuendia@gmail.com">woodybuendia@gmail.com</a></li>
+          <li><a href="mailto:orders@woodybuendia.site">orders@woodybuendia.site</a></li>
         </ul>
       </div>
 

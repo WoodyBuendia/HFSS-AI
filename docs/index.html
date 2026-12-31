@@ -141,18 +141,18 @@
               <span class="zh">HFSS 全波模型实景</span>
             </span>
             <div class="vp-tabs" role="tablist">
-              <button class="vp-tab active" type="button" data-pane="vp-starlink"><span class="en">Ku Starlink</span><span class="zh">星链 Ku 阵</span></button>
+              <button class="vp-tab active" type="button" data-pane="vp-ku-tri"><span class="en">Ku Tri-Lattice</span><span class="zh">Ku 三角晶格阵</span></button>
               <button class="vp-tab" type="button" data-pane="vp-kka"><span class="en">K–Ka 8×8</span><span class="zh">K–Ka 8×8</span></button>
               <button class="vp-tab" type="button" data-pane="vp-24g"><span class="en">24G 1-Layer</span><span class="zh">24G 单层阵</span></button>
               <button class="vp-tab" type="button" data-pane="vp-array"><span class="en">L-Band 8×8</span><span class="zh">L 波段 8×8</span></button>
             </div>
           </div>
 
-          <!-- Pane 1: Starlink-Style Ku 8x8 -->
-          <div id="vp-starlink" class="vp-pane active">
+          <!-- Pane 1: Ku Air-Supported 8x8 -->
+          <div id="vp-ku-tri" class="vp-pane active">
             <div class="vp-canvas" title="Click to inspect full resolution">
               <span class="vp-corner-badge">Ku-Band · 10.7–14.5 GHz</span>
-              <img src="img/cb-01-array.png" alt="Starlink-style Ku 8x8 triangular-lattice RHCP phased array in HFSS 2026 R1">
+              <img src="img/cb-01-array.png" alt="Ku-band air-supported 8x8 triangular-lattice RHCP phased array in HFSS 2026 R1">
             </div>
             <div class="vp-telemetry">
               <div class="vp-readouts">
@@ -291,8 +291,8 @@
             <span class="zh">HFSS-AI 直接驱动真实 ANSYS HFSS 开展全波有限元仿真（必要时配合 CST 进行跨软件交叉复核）。本站展示的全部回波损耗、有源驻波、轴比与宽角扫描方向图均来自全波有限元求解结果。</span>
           </p>
           <p>
-            <span class="en">Starting from engineering specifications, patents, IEEE papers, or legacy <code>.aedt</code> assemblies, the platform handles parametric 3D modeling, impedance and radiation diagnosis, multi-topology exploration, and multi-hour unattended convergence — delivering reviewable models, curves, and concise engineering summaries.</span>
-            <span class="zh">从技术指标、专利图谱、学术论文或既有 <code>.aedt</code> 工程出发，平台自主推进复杂三维参数化建模、阻抗与辐射机理诊断、多轮结构演进及数小时级连续优化，最终交付可复查的三维模型、全波曲线与工程结论。</span>
+            <span class="en">Starting from engineering specifications, public academic literature, or customer-owned <code>.aedt</code> assemblies, the platform handles original parametric 3D modeling, impedance and radiation diagnosis, multi-topology exploration, and multi-hour unattended convergence — delivering reviewable models, curves, and concise engineering summaries.</span>
+            <span class="zh">从技术指标、公开学术文献参考或客户自有 <code>.aedt</code> 工程出发，平台自主推进原创三维参数化建模、阻抗与辐射机理诊断、多轮结构演进及数小时级连续优化，最终交付可复查的三维模型、全波曲线与工程结论。</span>
           </p>
           <div style="margin-top:20px">
             <a class="btn btn-secondary" href="casebook.html">
@@ -364,14 +364,14 @@
         <a class="btn btn-secondary btn-sm zh" href="mailto:woodybuendia@gmail.com?subject=%5BHFSS-AI%5D%20%E7%B4%A2%E5%8F%96%E5%A4%8D%E6%9D%82%E5%A4%A9%E7%BA%BF%E5%AE%9E%E6%88%98%E6%A1%88%E4%BE%8B%E9%9B%86%20PDF">如需完整案例集 PDF，请发邮件索取 ↗</a>
       </div>
 
-      <!-- Featured Case 01: Starlink-Style Ku Array -->
+      <!-- Featured Case 01: Ku Air-Supported Stacked-Patch Array -->
       <article class="case-block">
         <div class="case-head">
           <div>
-            <h3><span class="en">Case 01 · Ku 10.7–14.5 GHz Starlink-Style Air-Supported RHCP Phased Array</span><span class="zh">案例 01 · Ku 10.7–14.5 GHz 星链式分层空气支承 RHCP 相控阵</span></h3>
+            <h3><span class="en">Case 01 · Ku 10.7–14.5 GHz Air-Supported Stacked-Patch RHCP Phased Array</span><span class="zh">案例 01 · Ku 10.7–14.5 GHz 分层空气支承叠层贴片 RHCP 相控阵</span></h3>
             <p class="case-sub">
-              <span class="en">Starting from 1 prompt and SpaceX Patent <code>US 12,218,434 B2</code> (6.06 h active, 6 checkpoints), replaced size-limited circular patches with chamfered octagonal stacked patches (−17% f₀) over a 42-via dual cavity with mirror-symmetric T-shaped H-slots (S21 ≤ −34.8 dB), then closed a 64-element / 128-port triangular-lattice DDM array — plus a 23-min autonomous HFSS 2023 downgrade.</span>
-              <span class="zh">从 1 句指令与 SpaceX 专利 <code>US 12,218,434 B2</code> 起步（活跃 6.06 h、6 轮关键节点拍板），采用切角八角叠层贴片（同包络降频 17%）与 42 孔双深背腔 + T 形正交 H 缝（隔离 −34.8 ~ −39.7 dB），完成 64 单元 / 128 端口交错三角晶格 DDM 终验，并用 23 分钟自主完成 HFSS 2023 降版本交付。</span>
+              <span class="en">Starting from a 1-prompt low-cost LEO satcom Ku wideband specification (6.06 h active, 6 checkpoints), independently engineered chamfered octagonal stacked patches (−17% f₀) over a 42-via dual cavity with mirror-symmetric T-shaped H-slots (S21 ≤ −34.8 dB), then closed a 64-element / 128-port triangular-lattice DDM array — plus a 23-min autonomous HFSS 2023 downgrade.</span>
+              <span class="zh">从 1 句低轨卫通低成本 Ku 宽带相控阵指标起步（活跃 6.06 h、6 轮关键节点拍板），自主设计切角八角叠层贴片（同包络降频 17%）与 42 孔双深背腔 + T 形正交 H 缝（隔离 −34.8 ~ −39.7 dB），完成 64 单元 / 128 端口交错三角晶格 DDM 终验，并用 23 分钟自主完成 HFSS 2023 降版本交付。</span>
             </p>
           </div>
           <span class="badge pass"><span class="en">128-PORT DDM PASS</span><span class="zh">128 口 DDM 终验</span></span>
@@ -399,7 +399,7 @@
         <div class="fig-grid-2">
           <figure class="fig-card" style="margin:0">
             <div class="fig-stage compact">
-              <img src="img/cb-01-array.png" alt="Starlink-style 8x8 triangular-lattice finite array in HFSS 2026 R1">
+              <img src="img/cb-01-array.png" alt="Ku-band air-supported 8x8 triangular-lattice finite array in HFSS 2026 R1">
               <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
             </div>
             <figcaption class="fig-cap">
@@ -409,7 +409,7 @@
           </figure>
           <figure class="fig-card" style="margin:0">
             <div class="fig-stage compact">
-              <img src="img/cb-01-scan.png" alt="Starlink-style 8x8 DDM ±45 degree scan patterns across 10.7-14.5 GHz">
+              <img src="img/cb-01-scan.png" alt="Ku-band air-supported 8x8 DDM ±45 degree scan patterns across 10.7-14.5 GHz">
               <span class="zoom-pill"><span class="en">Click to zoom</span><span class="zh">点击放大</span></span>
             </div>
             <figcaption class="fig-cap">
@@ -474,7 +474,7 @@
             </div>
             <figcaption class="fig-cap">
               <span class="en">Full-wave 8×8 scan cuts at 24 / 31.5 / 32 / 34 GHz confirming blindness-free scanning across the 34.5% mmWave band.</span>
-              <span class="zh">24 / 31.5 / 32 / 34 GHz 全波 8×8 宽角扫描方向图，全频段复现无盲区扫描。</span>
+              <span class="zh">24 / 31.5 / 32 / 34 GHz 全波 8×8 宽角扫描方向图，全频段验证无盲区扫描。</span>
             </figcaption>
           </figure>
         </div>
@@ -681,7 +681,7 @@
               <span class="step-badge">01</span>
               <div>
                 <strong><span class="en">Send antenna specs &amp; reference papers</span><span class="zh">邮件发送指标需求与参考资料</span></strong>
-                <span><span class="en">Include frequency band, polarization, target S11/VSWR, gain, AR/SLL/HPBW, size and substrate constraints, plus any reference PDFs or sketches.</span><span class="zh">写清频段、极化、S11/VSWR、增益、轴比或副瓣、外廓尺寸与板材约束；有参考论文 PDF、DOI 或草图可一并附上。</span></span>
+                <span><span class="en">Include frequency band, polarization, target S11/VSWR, gain, AR/SLL/HPBW, size and substrate constraints, plus any public academic papers or sketches (background theoretical reference only; no 1:1 patent or commercial product cloning).</span><span class="zh">写清频段、极化、S11/VSWR、增益、轴比或副瓣、外廓尺寸与板材约束；公开学术文献或草图仅作理论背景参考（不提供专利或商用产品 1:1 复刻）。</span></span>
               </div>
             </li>
             <li>

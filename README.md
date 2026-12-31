@@ -12,7 +12,7 @@ Status: **Active private development (source not public).** Free single-case tri
 
 ## Overview
 
-**HFSS-AI** is an AI-driven antenna engineering platform built directly around ANSYS HFSS full-wave finite-element simulation (with CST 2025 cross-solver verification where needed). Starting from technical specifications, patents, IEEE papers, or legacy `.aedt` models, it carries out complex 3D parametric modeling, impedance and radiation diagnosis, multi-topology exploration, and multi-hour autonomous optimization.
+**HFSS-AI** is an AI-driven antenna engineering platform built directly around ANSYS HFSS full-wave finite-element simulation (with CST 2025 cross-solver verification where needed). Starting from technical specifications, public academic literature context, or customer-owned `.aedt` models, it carries out original 3D parametric modeling, impedance and radiation diagnosis, multi-topology exploration, and multi-hour autonomous optimization.
 
 Every S-parameter, active VSWR, axial ratio, and radiation pattern presented here and on [woodybuendia.site](https://woodybuendia.site/) comes directly from full-wave FEM simulation without surrogate shortcuts.
 
@@ -26,7 +26,7 @@ Read the full illustrated breakdown at **[woodybuendia.site/casebook.html](https
 
 | # | Campaign (Band) | Starting Input | Active Time / Touch | Key Breakthrough | Full-Wave Simulation Result |
 | --- | --- | --- | --- | --- | --- |
-| **01** | **Starlink-Style Ku RHCP Array** (`10.7–14.5 GHz`) | 1 prompt + SpaceX Patent `US 12,218,434 B2` | `6.06 h` (+`0.39 h` v2023) · 6 checkpoints | Octagonal stacked patches (`−17% f₀`), 42-via dual cavity + symmetric T-slot (`S21 ≤ −34.8 dB`), phase-center diagnosis | 8×8 128-port tri-DDM **21.27–23.73 dBic** (`93–96%` eff.), **AR 0.93–1.16 dB**, ±45° zero grating lobes |
+| **01** | **Ku Air-Supported RHCP Array** (`10.7–14.5 GHz`) | 1 prompt + LEO Ku low-cost wideband spec | `6.06 h` (+`0.39 h` v2023) · 6 checkpoints | Octagonal stacked patches (`−17% f₀`), 42-via dual cavity + symmetric T-slot (`S21 ≤ −34.8 dB`), phase-center diagnosis | 8×8 128-port tri-DDM **21.27–23.73 dBic** (`93–96%` eff.), **AR 0.93–1.16 dB**, ±45° zero grating lobes |
 | **02** | **K–Ka ME-Dipole Phased Array** (`24–34 GHz`) | 1 prompt + IEEE TAP 2024 PDF (5 layers, 75 parts) | `5.07 h` net (`2.61 h` zero-touch 1st run) | Built 75-part 3D via-bridge cell in 33.6 s; 2-step impedance-gradient tune → 1×8 → 8×8 | 8×8 128-port FADDM **19.8–22.4 dBi**, center active **VSWR ≤ 1.85**, ±60°/±40° zero scan blindness |
 | **03** | **24 GHz Low-Cost 8×8 Array** (`24–24.5 GHz`) | Client 2-layer R-578Y(GT) parasitic-patch baseline | `3.34 h` (4× 8×8 arrays) · 3 brief turns | Proactively eliminated top Cu/PP layer with 1-layer coplanar ring-slot `F3` + half-array mirror symmetry | 64-port active **VSWR 100% ≤ 1.36**, ±45° E-plane drop **−2.20 / −2.20 dB (0.00 dB)**, ±50° all 4 planes `< 3.0 dB` |
 | **04** | **Ku 16-Col Dual-Pol WG Slot Array** (`16.5–17.2 GHz`) | 1.085M-mesh baked `.aedt` + 2 IEEE papers | `11.99 h` (V + Physics + H) | Restored 307 parametric expressions; quantified `b_ridge = −0.127` & `2.25×` Zone-B coax conductance jump | H-pol **SLL ≤ −19.49 dB**, V-pol **SLL −18.17 to −23.73 dB**, **28.73–29.30 dBi**, XPD 46–52 dB + cross-band synthesis |
@@ -35,7 +35,7 @@ Read the full illustrated breakdown at **[woodybuendia.site/casebook.html](https
 | **07** | **24.1G Solar Grid & 3D Choke-Ring GNSS** | Legacy CST 2025 cell & HFSS 2021 (+radome) | `4.40 h` + `13.14 h` (incl. `3.28 h` radome) | HFSS 2026 + CST 2025 GaAs cross-verification; pure-lathe CNC 5-slot staggered choke base `F3` across 9 freqs | **89.94% optical**, GaAs **17.14 dBi / 89.6% eff.**; GNSS **FBR 30.7 dB**, **Roll-off 16.1 dB** |
 
 <p align="center">
-  <img src="docs/img/cb-01-scan.png" width="49%" alt="Starlink-style Ku 8x8 DDM ±45 degree scan patterns">
+  <img src="docs/img/cb-01-scan.png" width="49%" alt="Ku air-supported 8x8 DDM ±45 degree scan patterns">
   <img src="docs/img/cb-03-scan-cmp.png" width="49%" alt="24 GHz 4-way 8x8 finite array scan envelope comparison">
 </p>
 
@@ -54,7 +54,7 @@ HFSS-AI is not packaged for public download yet, so we are currently running an 
 If you want to evaluate how the platform handles a real design task, send an email to **[woodybuendia@gmail.com](mailto:woodybuendia@gmail.com?subject=HFSS-AI%20Trial%20Request)** with:
 
 1. **Antenna specifications** — frequency band, polarization, target `S11` / `VSWR`, gain, axial ratio / sidelobe / beamwidth, envelope size, substrate, and manufacturing constraints.
-2. **Reference material (optional)** — reference papers (PDF/DOI), sketches, or baseline dimensions you want reproduced or improved.
+2. **Background reference (optional)** — public academic papers (PDF/DOI) or your own sketches/dimensions for theoretical background context only (we provide original custom engineering design and do not perform 1:1 patent or commercial product replication).
 3. **Applicant verification** — to keep compute fair, trials are limited to **one request per person**. Please send from a work or university email address (`.edu`, corporate domain) or include one public profile link (GitHub, Google Scholar, ORCID, or LinkedIn).
 
 Once reviewed, we run the design task on our workstation and email back the HFSS geometry views, full-wave simulation curves, and a concise engineering summary (complex jobs are scoped before starting).
